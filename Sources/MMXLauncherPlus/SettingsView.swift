@@ -1,0 +1,181 @@
+import AppKit
+import AppShellUpdates
+import MMXLauncherPlusKit
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        TabView(selection: $model.settingsTab) {
+            ForEach(SettingsTab.allCases) { tab in
+                page(tab)
+                    .tabItem { Label(tab.title, systemImage: tab.symbol) }
+                    .tag(tab)
+            }
+        }
+        .noInitialFocus()
+    }
+
+    @ViewBuilder
+    private func page(_ tab: SettingsTab) -> some View {
+        Form {
+            switch tab {
+            case .general: GeneralSettings()
+            case .appearance: AppearanceSettings()
+            case .updates: UpdateSettings()
+            }
+        }
+        .formStyle(.grouped)
+        .fitsContent()
+        .frame(width: 520)
+    }
+}
+
+enum SettingsTab: String, CaseIterable, Identifiable {
+    case general
+    case appearance
+    case updates
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .general: String(localized: "General")
+        case .appearance: String(localized: "Appearance")
+        case .updates: String(localized: "Updates")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .general: "gearshape"
+        case .appearance: "paintpalette"
+        case .updates: "arrow.triangle.2.circlepath"
+        }
+    }
+}
+
+struct GeneralSettings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Section("Language") {
+            Picker("Language", selection: $model.language) {
+                Text("System (\(AppLanguage.systemName))").tag(AppLanguage.system)
+                ForEach(AppLanguage.available, id: \.self) { language in
+                    Text(verbatim: language.name).tag(language)
+                }
+            }
+            if model.language != AppLanguage.atLaunch {
+                HStack {
+                    Text("The new language applies after a restart.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Restart Now") { AppLanguage.relaunch() }
+                }
+            }
+        }
+        AboutSection()
+    }
+}
+
+struct AboutSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Section {
+            LabeledContent("MMX Launcher Plus", value: UpdateSettings.version)
+            ForEach(Game.allCases) { game in
+                LabeledContent(game.displayName) {
+                    Text(model.newestProfile(of: game).map { String(localized: "Built \($0.gameVersion)") } ?? statusFallback(for: game))
+                }
+            }
+            LabeledContent("Recompilations") {
+                Text(verbatim: "\(Credits.recompAuthor) · \(Credits.engineGroup)")
+            }
+            LabeledContent("Mods & Contributors") {
+                Text(verbatim: "\(Credits.saberZeroAuthor) (Saber Zero) · \(Credits.projectZeroName)")
+            }
+            LabeledContent("Upstream License") {
+                Link(Credits.upstreamLicenseName, destination: Credits.upstreamLicenseURL)
+            }
+            HStack {
+                Link("MegaManXSNESRecomp", destination: Credits.megaManXRecomp)
+                Spacer()
+                Link("snesrecomp", destination: Credits.snesrecomp)
+                Spacer()
+                Link("recomp-ui", destination: Credits.recompUI)
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("MMX Launcher Plus is MIT-licensed and ships no ROMs, generated C code, or copyrighted Capcom assets. Upstream snesrecomp ports are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom.")
+        }
+    }
+
+    private func statusFallback(for game: Game) -> String {
+        game.isPlayableInCurrentMilestone
+            ? String(localized: "Not built yet")
+            : String(localized: "Donor slot (M2)")
+    }
+}
+
+enum AboutCredits {
+    @MainActor static func credits(versions: [Game: String]) -> [AboutPanel.Credit] {
+        let built = Game.allCases.map { game in
+            versions[game].map { String(localized: "\(game.displayName) built from recipe \($0)") }
+                ?? String(localized: "\(game.displayName) not built yet")
+        }.joined(separator: "\n")
+        return [
+            .text(built + "\n" + String(localized: "Static recompilations by \(Credits.recompAuthor) on \(Credits.engineGroup)/snesrecomp. Saber Zero by \(Credits.saberZeroAuthor); thanks to \(Credits.projectZeroName) contributors.")),
+            .links([
+                ("MegaManXSNESRecomp", Credits.megaManXRecomp),
+                ("snesrecomp", Credits.snesrecomp),
+                (Credits.upstreamLicenseName, Credits.upstreamLicenseURL),
+                ("PERMISSIONS.md", Credits.upstreamPermissionsURL),
+            ]),
+            .text(String(localized: "MMX Launcher Plus ships no ROMs, generated C code, or copyrighted assets. Your ROMs stay where they are.")),
+        ]
+    }
+
+    @MainActor static func make(versions: [Game: String]) -> NSAttributedString {
+        AboutPanel.text(credits(versions: versions))
+    }
+
+    @MainActor static func show(versions: [Game: String]) {
+        AboutPanel.show(credits(versions: versions))
+    }
+}
+
+struct UpdateSettings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Section("Automatic Updates") {
+            Toggle(isOn: $model.checksForUpdates) {
+                Text("Check for updates automatically")
+                Text(updatesNote)
+            }
+            .disabled(!AppUpdater.shared.isAvailable)
+            LabeledContent("Version \(Self.version)") {
+                Button("Check Now") { AppUpdater.shared.checkForUpdates() }
+                    .disabled(!AppUpdater.shared.isAvailable)
+            }
+        }
+    }
+
+    static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+    }
+
+    private var updatesNote: String {
+        guard AppUpdater.shared.isAvailable else { return String(localized: "Updates are off in this build.") }
+        guard let last = AppUpdater.shared.lastCheck else { return String(localized: "Looks once a day for a new version on GitHub.") }
+        return String(localized: "Looks once a day for a new version on GitHub. Last checked \(last.formatted(.relative(presentation: .named))).")
+    }
+}

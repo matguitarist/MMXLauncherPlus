@@ -1,0 +1,39 @@
+# MMX Launcher Plus
+
+A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mstan)’s `snesrecomp` static recompilations of *Mega Man X*, *Mega Man X2*, and *Mega Man X3* on your own Mac from your own `.sfc`/`.smc` ROMs, keeping saves, settings, and mods isolated across profiles.
+
+[Download the latest release](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg) · [Français](README.fr.md)
+
+## What it does
+
+- **Verifies your ROMs in place** (`.sfc`, `.smc`, `.zip`, or `.7z`) for *Mega Man X* (USA Rev 1), *Mega Man X2* (USA), and *Mega Man X3* (USA) without copying or uploading them.
+- **Builds natively on Apple silicon** from pinned upstream commits using Apple’s Command Line Tools and isolated build tools (no Homebrew required).
+- **Profiles & saves**: keep separate profiles per game with isolated `config.ini`, `mmx-password.srm`, save states, and automatic save backups.
+- **Donor ROMs for X1 mods**: verified X2 and X3 ROMs wire into X1’s Zero, Saber Zero, Co-op, and X2/X3 Weapons & Armor mods automatically.
+
+## Build from source
+
+Requires macOS 26 on Apple silicon and Swift 6.2 (Xcode / Command Line Tools):
+
+```zsh
+./build.sh --open
+```
+
+Run tests and checks:
+
+```zsh
+swift test --scratch-path ~/Library/Developer/MMXLauncherPlus/test-build
+tools/selftest.sh
+tools/snap.sh
+tools/grid-lint.sh
+swift tools/check-layout.swift /tmp/MMXLauncherPlus-shots/*-layout.json
+tools/l10n-check.sh
+```
+
+## Legal
+
+MMX Launcher Plus ships **no ROMs, no game assets, and no recompiled game code**. You provide your own legally obtained `.sfc`/`.smc` ROMs; each port is built locally on your Mac. Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, and `snesrecomp` are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom or the upstream authors.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

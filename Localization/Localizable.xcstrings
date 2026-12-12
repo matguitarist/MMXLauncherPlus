@@ -1,0 +1,698 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ Donor ROM Slot" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emplacement ROM donneuse %@"
+          }
+        }
+      }
+    },
+    "%@ Help" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide %@"
+          }
+        }
+      }
+    },
+    "%@ built from recipe %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ built from recipe %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ compilé selon la recette %2$@"
+          }
+        }
+      }
+    },
+    "%@ not built yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas encore compilé"
+          }
+        }
+      }
+    },
+    "%@ on GitHub" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur GitHub"
+          }
+        }
+      }
+    },
+    "1 left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 restante"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        }
+      }
+    },
+    "About %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de %@"
+          }
+        }
+      }
+    },
+    "Accent color" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Add Task" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "All Releases" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les versions"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Automatic Updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour automatiques"
+          }
+        }
+      }
+    },
+    "Build Mega Man X from its page to create your first profile." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilez Mega Man X depuis sa page pour créer votre premier profil."
+          }
+        }
+      }
+    },
+    "Built %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilé (%@)"
+          }
+        }
+      }
+    },
+    "CRC32 %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CRC32 %@"
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier maintenant"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des mises à jour…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher les mises à jour automatiquement"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Donor ROM Slot (Playable in M2)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ROM donneuse (jouable en M2)"
+          }
+        }
+      }
+    },
+    "Donor slot (M2)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emplacement donneur (M2)"
+          }
+        }
+      }
+    },
+    "Expected unheadered ROM: %@ (%@). Your ROM stays where it is and is never copied permanently." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected unheadered ROM: %1$@ (%2$@). Your ROM stays where it is and is never copied permanently."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ROM sans en-tête attendue : %1$@ (%2$@). Votre ROM reste sur place et n’est jamais copiée de façon permanente."
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration"
+          }
+        }
+      }
+    },
+    "Game" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeu"
+          }
+        }
+      }
+    },
+    "Games" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeux"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Général"
+          }
+        }
+      }
+    },
+    "Inbox" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boîte de réception"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        }
+      }
+    },
+    "Log" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        }
+      }
+    },
+    "Looks once a day for a new version on GitHub." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie une fois par jour s’il existe une nouvelle version sur GitHub."
+          }
+        }
+      }
+    },
+    "Looks once a day for a new version on GitHub. Last checked %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie une fois par jour s’il existe une nouvelle version sur GitHub. Dernière vérification %@."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMX Launcher Plus"
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus builds %@ locally from your own %@ ROM, keeping config.ini, mmx-password.srm, save states, and mods isolated per profile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MMX Launcher Plus builds %1$@ locally from your own %2$@ ROM, keeping config.ini, mmx-password.srm, save states, and mods isolated per profile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMX Launcher Plus compile %1$@ localement à partir de votre propre ROM %2$@, en gardant config.ini, mmx-password.srm, les états de sauvegarde et les mods isolés par profil."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus is MIT-licensed and ships no ROMs, generated C code, or copyrighted Capcom assets. Upstream snesrecomp ports are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMX Launcher Plus est sous licence MIT et ne contient aucune ROM, aucun code C généré ni aucun fichier protégé par Capcom. Les portages snesrecomp en amont sont sous licence PolyForm Noncommercial 1.0.0. Projet non officiel, non affilié à Capcom."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus ships no ROMs, generated C code, or copyrighted assets. Your ROMs stay where they are." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMX Launcher Plus ne contient aucune ROM, aucun code C généré ni aucun fichier protégé. Vos ROM restent sur place."
+          }
+        }
+      }
+    },
+    "MegaManXSNESRecomp" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MegaManXSNESRecomp"
+          }
+        }
+      }
+    },
+    "MegaManXSNESRecomp on GitHub" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MegaManXSNESRecomp sur GitHub"
+          }
+        }
+      }
+    },
+    "Mods & Contributors" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mods et contributeurs"
+          }
+        }
+      }
+    },
+    "No Activity Yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune activité"
+          }
+        }
+      }
+    },
+    "Not built yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore compilé"
+          }
+        }
+      }
+    },
+    "Play %@ on This Mac" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouer à %@ sur ce Mac"
+          }
+        }
+      }
+    },
+    "Playable in Milestone 1" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouable dans le jalon 1"
+          }
+        }
+      }
+    },
+    "Preview of the accent color" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu de la couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Profiles" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profils"
+          }
+        }
+      }
+    },
+    "ROM recorded: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ROM enregistrée : %@"
+          }
+        }
+      }
+    },
+    "Recompilations" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompilations"
+          }
+        }
+      }
+    },
+    "Report a Problem…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un problème…"
+          }
+        }
+      }
+    },
+    "Restart Now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrer maintenant"
+          }
+        }
+      }
+    },
+    "Show Log" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Static recompilations by %@ on %@/snesrecomp. Saber Zero by %@; thanks to %@ contributors." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Static recompilations by %1$@ on %2$@/snesrecomp. Saber Zero by %3$@; thanks to %4$@ contributors."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompilations statiques par %1$@ sur %2$@/snesrecomp. Saber Zero par %3$@ ; merci aux contributeurs de %4$@."
+          }
+        }
+      }
+    },
+    "System (%@)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système (%@)"
+          }
+        }
+      }
+    },
+    "The new language applies after a restart." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle langue prendra effet au redémarrage."
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        }
+      }
+    },
+    "Updates are off in this build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mises à jour sont désactivées dans cette compilation."
+          }
+        }
+      }
+    },
+    "Upstream License" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licence en amont"
+          }
+        }
+      }
+    },
+    "Verify your %@ ROM here in Milestone 1 to wire %@ into Mega Man X mods (X2 Weapons and X2 Armor). Building and playing %@ arrives in Milestone 2." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verify your %1$@ ROM here in Milestone 1 to wire %2$@ into Mega Man X mods (X2 Weapons and X2 Armor). Building and playing %3$@ arrives in Milestone 2."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez votre ROM %1$@ ici dès le jalon 1 pour relier %2$@ aux mods de Mega Man X (armes et armure de X2). La compilation et le lancement de %3$@ arrivent dans le jalon 2."
+          }
+        }
+      }
+    },
+    "Verify your %@ ROM here in Milestone 1 to wire %@ into Mega Man X mods (Zero, Saber Zero, Co-op, X3 Weapons, and X3 Armor). Building and playing %@ arrives in Milestone 2." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verify your %1$@ ROM here in Milestone 1 to wire %2$@ into Mega Man X mods (Zero, Saber Zero, Co-op, X3 Weapons, and X3 Armor). Building and playing %3$@ arrives in Milestone 2."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez votre ROM %1$@ ici dès le jalon 1 pour relier %2$@ aux mods de Mega Man X (Zero, Saber Zero, Coop, armes et armure de X3). La compilation et le lancement de %3$@ arrivent dans le jalon 2."
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "What MMX Launcher Plus does is written here: ROM checks, builds, and each time a game starts or stops." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que fait MMX Launcher Plus est consigné ici : vérifications de ROM, compilations et lancements du jeu."
+          }
+        }
+      }
+    },
+    "What’s New in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés dans %@"
+          }
+        }
+      }
+    },
+    "What’s New in %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What’s New in %1$@ %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés dans %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "recomp-ui" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recomp-ui"
+          }
+        }
+      }
+    },
+    "snesrecomp" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snesrecomp"
+          }
+        }
+      }
+    },
+    "snesrecomp on GitHub" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snesrecomp sur GitHub"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
