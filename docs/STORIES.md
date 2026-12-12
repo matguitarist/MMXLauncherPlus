@@ -30,7 +30,7 @@ Acceptance:
 - [unit] `BuildTools` verifies SHA-256 markers for CMake, Ninja, and standalone Python, and builds CMake args with `-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local`.
 - [unit] Missing Command Line Tools or Cargo state returns a typed error with clear install guidance.
 - [self] Tool status check runs cleanly in `/tmp`.
-Status: todo
+Status: done
 
 ### S-004 Build Mega Man X locally from pinned sources
 As the player, I click Build Game on Mega Man X and the launcher fetches pinned `MegaManXSNESRecomp` (with `snesrecomp` and `recomp-ui`), runs `snesrecomp/tools/build_game.py --profile release --purpose player`, compiles the native arm64 executable with static SDL3, and verifies zero Homebrew dynamic links.

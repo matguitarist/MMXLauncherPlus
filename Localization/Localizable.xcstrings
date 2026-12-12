@@ -337,6 +337,16 @@
         }
       }
     },
+    "Downloading %@ failed. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de %@ a échoué. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
     "Drop your %@ donor ROM here, or choose it.": {
       "localizations": {
         "fr": {
@@ -515,6 +525,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "MMX Launcher Plus est sous licence MIT et ne contient aucune ROM, aucun code C généré ni aucun fichier protégé par Capcom. Les portages snesrecomp en amont sont sous licence PolyForm Noncommercial 1.0.0. Projet non officiel, non affilié à Capcom."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus needs Apple’s Command Line Tools (clang and git). Run xcode-select --install in Terminal, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MMX Launcher Plus a besoin des outils de ligne de commande d’Apple (clang et git). Exécutez xcode-select --install dans Terminal, puis réessayez."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus needs Rust and Cargo to build snesrecomp-analyze. Install Rust from rustup.rs, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MMX Launcher Plus a besoin de Rust et Cargo pour compiler snesrecomp-analyze. Installez Rust depuis rustup.rs, puis réessayez."
           }
         }
       }
@@ -777,6 +807,26 @@
         }
       }
     },
+    "The build tools folder’s path has a space in it, which CMake and Ninja can’t use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chemin du dossier des outils de compilation contient une espace, ce que CMake et Ninja ne gèrent pas."
+          }
+        }
+      }
+    },
+    "The download of %@ didn’t match its SHA-256 checksum. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de %@ ne correspond pas à sa somme SHA-256. Réessayez."
+          }
+        }
+      }
+    },
     "The new language applies after a restart.": {
       "localizations": {
         "fr": {
@@ -907,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ROM SNES sans en-tête"
+          }
+        }
+      }
+    },
+    "Unpacking %@ failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’extraction de %@ a échoué. Afficher le journal donne les détails."
           }
         }
       }

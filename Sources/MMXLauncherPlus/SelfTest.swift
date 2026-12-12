@@ -90,7 +90,24 @@ extension SelfTest {
                   about.string)
 
             await checkROMVerificationAndCrossGameSlots(model: model)
+            checkBuildTools()
         }
+    }
+
+    private static func checkBuildTools() {
+        let fm = FileManager.default
+        let toolsRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-tools-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: toolsRoot, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: toolsRoot) }
+
+        let status = BuildTools.checkStatus(in: toolsRoot)
+        check("BuildTools.checkStatus reports missing isolated tools in clean /tmp folder",
+              !status.hasCMake && !status.hasNinja && !status.hasPython && !status.isReady)
+
+        let cmakeArgs = BuildTools.cmakeBaseArguments()
+        check("BuildTools.cmakeBaseArguments isolates prefix paths and sets arm64",
+              cmakeArgs.contains("-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local")
+                  && cmakeArgs.contains("-DCMAKE_OSX_ARCHITECTURES=arm64"))
     }
 
     private static func checkROMVerificationAndCrossGameSlots(model: AppModel) async {

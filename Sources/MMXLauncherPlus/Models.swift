@@ -185,6 +185,26 @@ extension ROMCheck.Problem {
     }
 }
 
+extension BuildTools.BuildToolsError {
+    /// Player-facing explanation shown when preparing or checking build tools fails.
+    var message: String {
+        switch self {
+        case .missingCommandLineTools:
+            return String(localized: "MMX Launcher Plus needs Apple’s Command Line Tools (clang and git). Run xcode-select --install in Terminal, then try again.")
+        case .missingCargo:
+            return String(localized: "MMX Launcher Plus needs Rust and Cargo to build snesrecomp-analyze. Install Rust from rustup.rs, then try again.")
+        case .pathContainsSpace:
+            return String(localized: "The build tools folder’s path has a space in it, which CMake and Ninja can’t use.")
+        case .downloadFailed(let tool, _):
+            return String(localized: "Downloading \(tool) failed. Check your connection and try again.")
+        case .checksumMismatch(let tool):
+            return String(localized: "The download of \(tool) didn’t match its SHA-256 checksum. Try again.")
+        case .extractionFailed(let tool, _):
+            return String(localized: "Unpacking \(tool) failed. Show Log has the details.")
+        }
+    }
+}
+
 nonisolated enum DataFolder {
     static let defaultsKey = "dataFolder"
     nonisolated(unsafe) static var testLocation: URL?
