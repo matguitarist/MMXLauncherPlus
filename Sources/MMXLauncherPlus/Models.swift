@@ -5,10 +5,26 @@ import MMXLauncherPlusKit
 import SwiftData
 
 /// Where a verified ROM lives on disk or inside an archive.
-enum RomSourceKind: String, Codable, Sendable {
+nonisolated enum RomSourceKind: String, Codable, Sendable {
     case file
     case zip
     case sevenZip = "7z"
+
+    init(_ kind: ROMCheck.Kind) {
+        switch kind {
+        case .file: self = .file
+        case .zip: self = .zip
+        case .sevenZip: self = .sevenZip
+        }
+    }
+
+    var badgeLabel: String {
+        switch self {
+        case .file: ".sfc"
+        case .zip: ".zip"
+        case .sevenZip: ".7z"
+        }
+    }
 }
 
 /// One built copy of a Mega Man X game with its own saves, `config.ini`, and mods.
@@ -46,6 +62,7 @@ final class RomSource {
     var kindRaw: String
     var member: String
     var sha256: String
+    var crc32Value: Int64 = 0
     var hasCopierHeader: Bool = false
     var checkedAt: Date = Date.now
 
@@ -55,20 +72,44 @@ final class RomSource {
         kind: RomSourceKind,
         member: String = "",
         sha256: String,
-        hasCopierHeader: Bool = false
+        crc32: UInt32 = 0,
+        hasCopierHeader: Bool = false,
+        bookmark: Data? = nil
     ) {
         gameRaw = game.rawValue
         path = url.path
-        bookmark = try? url.bookmarkData(options: .minimalBookmark)
+        self.bookmark = bookmark ?? Self.makeBookmark(for: url)
         kindRaw = kind.rawValue
         self.member = member
         self.sha256 = sha256
+        crc32Value = Int64(crc32 == 0 ? game.expectedCRC32 : crc32)
         self.hasCopierHeader = hasCopierHeader
+    }
+
+    convenience init(rom: ROMCheck.VerifiedROM, bookmark: Data? = nil) {
+        self.init(
+            game: rom.game,
+            url: rom.url,
+            kind: RomSourceKind(rom.kind),
+            member: rom.member,
+            sha256: rom.sha256,
+            crc32: rom.crc32,
+            hasCopierHeader: rom.hasCopierHeader,
+            bookmark: bookmark
+        )
+    }
+
+    nonisolated static func makeBookmark(for url: URL) -> Data? {
+        (try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil))
+            ?? (try? url.bookmarkData(options: .minimalBookmark))
     }
 
     var url: URL {
         if let bookmark {
             var stale = false
+            if let resolved = try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) {
+                return resolved
+            }
             if let resolved = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale) {
                 return resolved
             }
@@ -79,6 +120,69 @@ final class RomSource {
     var name: String { url.lastPathComponent }
     var game: Game { Game(rawValue: gameRaw) ?? .x1 }
     var kind: RomSourceKind { RomSourceKind(rawValue: kindRaw) ?? .file }
+    var crc32: UInt32 { crc32Value > 0 ? UInt32(truncatingIfNeeded: crc32Value) : game.expectedCRC32 }
+    var crc32Hex: String { String(format: "%08X", crc32) }
+    var shortSHA256: String { String(sha256.prefix(8)) }
+}
+
+enum WelcomeState: Equatable {
+    case empty
+    case checking(String)
+    case failed(ROMCheck.Problem, String)
+    case ready
+}
+
+struct CrossGameNotice: Equatable {
+    let savedGame: Game
+    let pageGame: Game
+    let fileName: String
+}
+
+extension ROMCheck.Problem {
+    /// Player-facing explanation shown inside `RomDropZone`.
+    var message: String {
+        switch self {
+        case .notROM:
+            return String(localized: "This isn’t a SNES ROM. Choose a .sfc, .smc, .zip, or .7z file.")
+        case .unreadable:
+            return String(localized: "Unable to read this file. It may be damaged or inaccessible.")
+        case .archiveWithoutROM:
+            return String(localized: "This archive has no .sfc or .smc file in it.")
+        case .archiveWithSeveralROMs:
+            return String(localized: "This archive holds more than one ROM. Choose an archive with a single .sfc or .smc file.")
+        case .wrongSize:
+            return String(localized: "This file is the wrong size for a SNES ROM.")
+        case .otherGame(let title, let sha256, let crc32):
+            let short = String(sha256.prefix(8))
+            let crc = String(format: "%08X", crc32)
+            return String(localized: "This is “\(title)” (SHA-256 \(short), CRC32 \(crc)), not Mega Man X, X2, or X3.")
+        case .wrongRevisionOrPatched(let game, let title, let sha256, let crc32, let reason):
+            let short = String(sha256.prefix(8))
+            let crc = String(format: "%08X", crc32)
+            switch reason {
+            case .otherRevision:
+                return String(localized: "This “\(title)” ROM isn’t the supported revision. MMX Launcher Plus needs \(game.romTitle) (SHA-256 \(short), CRC32 \(crc)).")
+            case .otherRegion:
+                return String(localized: "This “\(title)” ROM is from another region. MMX Launcher Plus needs \(game.romTitle) (SHA-256 \(short), CRC32 \(crc)).")
+            case .patched:
+                return String(localized: "This “\(title)” ROM appears patched or modified. Use an unmodified \(game.romTitle) copy (SHA-256 \(short), CRC32 \(crc)).")
+            }
+        }
+    }
+
+    var logSummary: String {
+        switch self {
+        case .notROM: "not a SNES ROM"
+        case .unreadable: "unreadable file"
+        case .archiveWithoutROM: "archive has no .sfc or .smc"
+        case .archiveWithSeveralROMs: "archive holds multiple ROMs"
+        case .wrongSize: "wrong file size"
+        case .otherGame(let title, let sha256, let crc32):
+            "other game \"\(title)\" (sha256=\(sha256.prefix(8)) crc32=\(String(format: "%08X", crc32)))"
+        case .wrongRevisionOrPatched(let game, let title, let sha256, let crc32, let reason):
+            "\(game.shortName) mismatch [\(reason)] \"\(title)\" (sha256=\(sha256.prefix(8)) crc32=\(String(format: "%08X", crc32)))"
+        }
+    }
 }
 
 nonisolated enum DataFolder {

@@ -30,9 +30,9 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         } detail: {
             switch model.sidebar ?? .x1 {
-            case .x1: GamePlaceholderPage(game: .x1)
-            case .x2: GamePlaceholderPage(game: .x2)
-            case .x3: GamePlaceholderPage(game: .x3)
+            case .x1: WelcomePage(game: .x1)
+            case .x2: WelcomePage(game: .x2)
+            case .x3: WelcomePage(game: .x3)
             case .profiles: ProfilesPage()
             case .log: LogPage()
             }
@@ -96,106 +96,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     }
 }
 
-struct GamePlaceholderPage: View {
-    @Environment(AppModel.self) private var model
-    let game: Game
-
-    var body: some View {
-        let rom = model.rom(for: game)
-        VStack(spacing: Space.xxl) {
-            VStack(alignment: .leading, spacing: Space.lg) {
-                PageHeader(
-                    symbol: game.isPlayableInCurrentMilestone ? "play.fill" : "opticaldisc",
-                    title: game.displayName,
-                    summary: game.romTitle
-                ) {
-                    Tag(
-                        text: statusLabel,
-                        symbol: game.isPlayableInCurrentMilestone ? "checkmark.seal" : "puzzlepiece.extension",
-                        style: game.isPlayableInCurrentMilestone ? Palette.accentText : nil
-                    )
-                    Tag(text: game.mapping.rawValue, symbol: "memorychip")
-                    Tag(text: String(localized: "CRC32 \(game.expectedCRC32Hex)"), symbol: "number")
-                }
-                .gridProbe("game-header", area: "game-page", edge: "leading")
-
-                Divider()
-                    .gridProbe("game-divider", area: "game-page", edge: "leading")
-
-                ContentUnavailableView {
-                    Label(placeholderTitle, systemImage: placeholderSymbol)
-                } description: {
-                    Text(placeholderDescription(hasROM: rom != nil))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Space.lg)
-                .gridProbe("game-placeholder", area: "game-page", edge: "leading")
-
-                HStack(spacing: Space.sm) {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                    Text(romSummary(rom: rom))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .padding(Space.md)
-                .cardBackground(Radius.banner)
-                .gridProbe("game-footer", area: "game-page", edge: "leading")
-            }
-            .padding(Space.xl)
-            .frame(width: 600)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(.separator, lineWidth: 1))
-            .gridArea("game-page")
-        }
-        .padding(Space.section)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle(game.displayName)
-    }
-
-    private var statusLabel: String {
-        game.isPlayableInCurrentMilestone
-            ? String(localized: "Playable in Milestone 1")
-            : String(localized: "Donor ROM Slot (Playable in M2)")
-    }
-
-    private var placeholderTitle: String {
-        switch game {
-        case .x1:
-            String(localized: "Play \(game.displayName) on This Mac")
-        case .x2, .x3:
-            String(localized: "\(game.displayName) Donor ROM Slot")
-        }
-    }
-
-    private var placeholderSymbol: String {
-        game.isPlayableInCurrentMilestone ? "gamecontroller" : "tray.and.arrow.down"
-    }
-
-    private func placeholderDescription(hasROM: Bool) -> String {
-        switch game {
-        case .x1:
-            return String(localized: "MMX Launcher Plus builds \(game.executableName) locally from your own \(game.romFilename) ROM, keeping config.ini, mmx-password.srm, save states, and mods isolated per profile.")
-        case .x2:
-            return String(localized: "Verify your \(game.romTitle) ROM here in Milestone 1 to wire \(game.sharedResourceKey ?? "") into Mega Man X mods (X2 Weapons and X2 Armor). Building and playing \(game.displayName) arrives in Milestone 2.")
-        case .x3:
-            return String(localized: "Verify your \(game.romTitle) ROM here in Milestone 1 to wire \(game.sharedResourceKey ?? "") into Mega Man X mods (Zero, Saber Zero, Co-op, X3 Weapons, and X3 Armor). Building and playing \(game.displayName) arrives in Milestone 2.")
-        }
-    }
-
-    private func romSummary(rom: RomSource?) -> String {
-        if let rom {
-            return String(localized: "ROM recorded: \(rom.name)")
-        }
-        return String(localized: "Expected unheadered ROM: \(game.romFilename) (\(game.romTitle)). Your ROM stays where it is and is never copied permanently.")
-    }
-}
-
 struct ProfilesPage: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \Profile.installedAt, order: .reverse) private var profiles: [Profile]
@@ -244,9 +144,25 @@ extension Profile: LauncherProfile {}
 enum SeedData {
     static func addIfRequested(model: AppModel) {
         guard TestRun.isSeeded() else { return }
+        if model.rom(for: .x2) == nil {
+            let x2URL = URL(fileURLWithPath: "/Users/Shared/ROMs/Mega Man X2 (USA).zip")
+            let x2 = RomSource(
+                game: .x2,
+                url: x2URL,
+                kind: .zip,
+                member: Game.x2.romFilename,
+                sha256: Game.x2.expectedSHA256,
+                crc32: Game.x2.expectedCRC32,
+                hasCopierHeader: true
+            )
+            model.context.insert(x2)
+            try? model.context.save()
+            model.welcomeStates[.x2] = .ready
+        }
         let log = model.log
         guard log.entries.isEmpty else { return }
         log.post(.info, "Initialized MMX Launcher Plus workspace", source: "App")
+        log.post(.info, "ROM accepted for Mega Man X2: /Users/Shared/ROMs/Mega Man X2 (USA).zip (mmx2.sfc) [512B SMC header stripped]", source: "ROM")
         log.post(.info, "Ready for Mega Man X (USA) (Rev 1) ROM verification", source: "ROM")
         log.post(.debug, "Donor ROM slots active for X2 (megaman-x.source.x2) and X3 (megaman-x.source.x3)", source: "Mods")
     }

@@ -59,6 +59,7 @@ let package = Package(
             name: "MMXLauncherPlusKitTests",
             dependencies: [
                 "MMXLauncherPlusKit",
+                .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
             ]

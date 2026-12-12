@@ -20,7 +20,7 @@ Acceptance:
 - [unit] Reads a single `.sfc`/`.smc` out of `.zip` or `.7z` without copying the ROM permanently, and reports helpful errors for wrong revision (e.g. X1 v1.0) or wrong game.
 - [self] Dropping X2 or X3 ROM on X1's page records it in the matching game's slot without overwriting X1.
 - [snap] Welcome drop zone and donor ROM status pills render cleanly in light and dark mode.
-Status: todo
+Status: done
 
 ### S-003 Prepare isolated build tools for `snesrecomp`
 As the player, the launcher downloads pinned CMake, Ninja, and standalone Python 3.12+ (with `Pillow==12.3.0`) and builds `snesrecomp-analyze` into `<buildRoot>/Tools/` so building needs only Apple Command Line Tools (and Rust/Cargo or a prebuilt ROM-free analyzer) and never Homebrew.

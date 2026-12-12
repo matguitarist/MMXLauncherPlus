@@ -36,6 +36,14 @@ struct MMXLauncherPlusApp: App {
         .commands {
             SidebarCommands()
             ToolbarCommands()
+            CommandGroup(replacing: .newItem) {
+                Button("Choose ROM…") {
+                    model.sidebar = SidebarItem(model.activeGame)
+                    model.showChooser = true
+                }
+                .keyboardShortcut("o")
+                .disabled(model.isCheckingROM)
+            }
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
             StandardCommands(
                 app: "MMX Launcher Plus",
@@ -76,7 +84,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @Observable
 final class AppModel {
     var sidebar: SidebarItem? = .x1 {
-        didSet { if let game = sidebar?.game { activeGame = game } }
+        didSet {
+            if let game = sidebar?.game {
+                activeGame = game
+                if let notice = crossGameNotice, notice.pageGame != game {
+                    crossGameNotice = nil
+                }
+            }
+        }
     }
     var activeGame: Game = .x1
     var settingsTab: SettingsTab = .general
@@ -92,11 +107,31 @@ final class AppModel {
     let log = Store.log
     let logViewer: LogViewerModel
 
+    var welcomeStates: [Game: WelcomeState] = [:]
+    var showChooser = false
+    var crossGameNotice: CrossGameNotice?
     var selection: UUID?
 
     init(container: ModelContainer) {
         self.container = container
         logViewer = LogViewerModel(store: Store.log)
+        for game in Game.allCases where rom(for: game) != nil {
+            welcomeStates[game] = .ready
+        }
+    }
+
+    var isCheckingROM: Bool {
+        welcomeStates.values.contains {
+            if case .checking = $0 { return true }
+            return false
+        }
+    }
+
+    func welcomeState(for game: Game) -> WelcomeState {
+        if let state = welcomeStates[game] {
+            return state
+        }
+        return rom(for: game) != nil ? .ready : .empty
     }
 
     var profiles: [Profile] {
@@ -120,6 +155,68 @@ final class AppModel {
 
     func rom(for game: Game) -> RomSource? {
         ((try? context.fetch(FetchDescriptor<RomSource>())) ?? []).first { $0.game == game }
+    }
+
+    func choose(_ url: URL, on pageGame: Game? = nil) async {
+        let targetPage = pageGame ?? activeGame
+        welcomeStates[targetPage] = .checking(url.lastPathComponent)
+        crossGameNotice = nil
+
+        let result = await Task.detached(priority: .userInitiated) { () async -> Result<(ROMCheck.VerifiedROM, Data?), ROMCheck.Problem> in
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do throws(ROMCheck.Problem) {
+                let verified = try await ROMCheck.verify(url: url, expectedGame: targetPage)
+                let bookmark = RomSource.makeBookmark(for: url)
+                return .success((verified, bookmark))
+            } catch {
+                return .failure(error)
+            }
+        }.value
+
+        switch result {
+        case .success(let (verified, bookmark)):
+            saveVerifiedROM(verified, bookmark: bookmark, droppedOn: targetPage)
+        case .failure(let problem):
+            log.post(.warning, "ROM refused: \(url.path): \(problem.logSummary)", source: "ROM")
+            welcomeStates[targetPage] = .failed(problem, url.lastPathComponent)
+        }
+    }
+
+    func saveVerifiedROM(_ verified: ROMCheck.VerifiedROM, bookmark: Data? = nil, droppedOn pageGame: Game) {
+        let memberSuffix = verified.member.isEmpty ? "" : " (\(verified.member))"
+        let headerSuffix = verified.hasCopierHeader ? " [512B SMC header stripped]" : ""
+        log.post(.info, "ROM accepted for \(verified.game.displayName): \(verified.url.path)\(memberSuffix)\(headerSuffix)", source: "ROM")
+
+        for old in (try? context.fetch(FetchDescriptor<RomSource>())) ?? [] where old.game == verified.game {
+            context.delete(old)
+        }
+        context.insert(RomSource(rom: verified, bookmark: bookmark))
+        try? context.save()
+
+        welcomeStates[verified.game] = .ready
+        if verified.game != pageGame {
+            welcomeStates[pageGame] = rom(for: pageGame) != nil ? .ready : .empty
+            crossGameNotice = CrossGameNotice(savedGame: verified.game, pageGame: pageGame, fileName: verified.url.lastPathComponent)
+        } else {
+            crossGameNotice = nil
+        }
+    }
+
+    func removeROM(for game: Game) {
+        for old in (try? context.fetch(FetchDescriptor<RomSource>())) ?? [] where old.game == game {
+            context.delete(old)
+        }
+        try? context.save()
+        welcomeStates[game] = .empty
+        if crossGameNotice?.savedGame == game || crossGameNotice?.pageGame == game {
+            crossGameNotice = nil
+        }
+        log.post(.info, "Removed \(game.displayName) ROM source", source: "ROM")
+    }
+
+    func dismissFailedCheck(for game: Game) {
+        welcomeStates[game] = rom(for: game) != nil ? .ready : .empty
     }
 
     func load() {
