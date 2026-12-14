@@ -233,6 +233,7 @@ nonisolated enum DataFolder {
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
     static var logs: URL { url.appending(path: "Logs", directoryHint: .isDirectory) }
     static var backupsRoot: URL { url.appending(path: "Backups", directoryHint: .isDirectory) }
+    static var recipeUpdateCache: URL { url.appending(path: "recipe-updates.json") }
 
     static var isMissing: Bool {
         guard let chosen else { return false }

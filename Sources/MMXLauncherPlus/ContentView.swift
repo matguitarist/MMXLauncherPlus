@@ -265,6 +265,10 @@ struct ProfileSummary: View {
 
     @ViewBuilder
     private func profileExtras(art: GameArt) -> some View {
+        if let newerRecipe = model.availableRecipeUpdate(for: profile), !model.isPlaying {
+            RecipeUpdateBanner(recipe: newerRecipe, profile: profile)
+        }
+
         if profile.game == .x1 {
             DonorROMStatusBar(
                 x2ROM: model.rom(for: .x2),

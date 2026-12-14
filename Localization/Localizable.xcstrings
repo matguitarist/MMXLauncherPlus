@@ -133,6 +133,16 @@
         }
       }
     },
+    "%@ · Rebuild available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Reconstruction disponible"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "fr": {
@@ -149,6 +159,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld sur %2$lld fichiers"
+          }
+        }
+      }
+    },
+    "%lld profile(s) can be rebuilt with a newer recipe.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld profil(s) peuvent être reconstruits avec une nouvelle recette."
           }
         }
       }
@@ -269,6 +289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toutes les versions"
+          }
+        }
+      }
+    },
+    "All profiles use the latest tested build recipes.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les profils utilisent les dernières recettes de compilation testées."
           }
         }
       }
@@ -473,6 +503,16 @@
         }
       }
     },
+    "Build Recipes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recettes de compilation"
+          }
+        }
+      }
+    },
     "Build a new Mega Man X profile": {
       "localizations": {
         "fr": {
@@ -573,6 +613,16 @@
         }
       }
     },
+    "Check Recipes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les recettes"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "fr": {
@@ -593,6 +643,16 @@
         }
       }
     },
+    "Checked once a day. Rebuilding an outdated profile updates the game executable while keeping your saves, config.ini, and mods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification quotidienne. Reconstruire un profil obsolète met à jour l’exécutable du jeu tout en conservant vos sauvegardes, config.ini et mods."
+          }
+        }
+      }
+    },
     "Checking build tools": {
       "localizations": {
         "fr": {
@@ -609,6 +669,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification de votre ROM…"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
           }
         }
       }
@@ -1449,6 +1519,16 @@
         }
       }
     },
+    "Last checked %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière vérification %@"
+          }
+        }
+      }
+    },
     "Last played %@ · %@ in total": {
       "localizations": {
         "en": {
@@ -1791,6 +1871,16 @@
         }
       }
     },
+    "Newer build recipe %@ is available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle recette de compilation %@ est disponible"
+          }
+        }
+      }
+    },
     "No Activity Yet": {
       "localizations": {
         "fr": {
@@ -1827,6 +1917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore compilé"
+          }
+        }
+      }
+    },
+    "Not checked yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore vérifié"
           }
         }
       }
@@ -2167,6 +2267,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recompiler"
+          }
+        }
+      }
+    },
+    "Rebuild %@ in one click. Your saves, config.ini, and mods stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconstruisez %@ en un clic. Vos sauvegardes, config.ini et mods sont conservés."
+          }
+        }
+      }
+    },
+    "Rebuild %@ with recipe %@. Your saves, config.ini, and mods stay. (⇧⌘U)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconstruire %@ avec la recette %@. Vos sauvegardes, config.ini et mods sont conservés. (⇧⌘U)"
           }
         }
       }
@@ -3185,6 +3305,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d’extraire la ROM de son archive. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible"
           }
         }
       }

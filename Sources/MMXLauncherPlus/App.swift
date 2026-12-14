@@ -83,12 +83,10 @@ struct MMXLauncherPlusApp: App {
                     .disabled(off)
                 Button("Rebuild") {
                     if let profile {
-                        model.selection = profile.uuid
-                        model.forceWelcome = false
-                        model.sidebar = SidebarItem(profile.game)
-                        model.startInstall(for: profile.game, rebuilding: profile)
+                        model.rebuildOutdatedProfile(profile)
                     }
                 }
+                .keyboardShortcut("u", modifiers: [.command, .shift])
                 .disabled(!canRebuild)
                 Divider()
                 Button("Back Up Saves") { if let profile { model.startBackup(profile) } }
@@ -185,6 +183,10 @@ final class AppModel {
     var install: InstallState?
     var installTask: Task<Void, Never>?
     var buildCancel: Shell.CancelFlag?
+
+    var recipeUpdateCache = RecipeUpdateCheck.Cache()
+    var checkingRecipes = false
+    var recipeCheckMessage: String?
 
     var dataMove: (done: Int64, total: Int64)?
     var dataMoveError: String?
@@ -338,9 +340,13 @@ final class AppModel {
     func load() {
         GameLaunch.removeLeftoverDonorState(in: DataFolder.profiles, temporaryRoot: DataFolder.runROM)
         GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
+        if let cached = RecipeUpdateCheck.read(from: DataFolder.recipeUpdateCache) {
+            recipeUpdateCache = cached
+        }
         refreshArt()
         if !Store.isOverridden {
             Task { await achievements.store.checkSignIn() }
+            Task { await checkForRecipeUpdates() }
         }
         let profileCount = (try? context.fetchCount(FetchDescriptor<Profile>())) ?? 0
         log.post(.info, "Opened the database (\(profileCount) profiles)", source: "App")

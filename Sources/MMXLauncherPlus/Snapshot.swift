@@ -89,6 +89,24 @@ enum Snapshot {
                 await run.pause(.seconds(0.5))
             }
 
+            // S-020 Outdated profile with Rebuild banner on Play page
+            if let profile = x1Profile {
+                let originalVersion = profile.gameVersion
+                await run.shoot(
+                    "play-update",
+                    in: "states",
+                    settle: .seconds(0.8),
+                    show: {
+                        model.sidebar = .x1
+                        model.forceWelcome = false
+                        profile.gameVersion = "2026.12.01.1"
+                    },
+                    hide: {
+                        profile.gameVersion = originalVersion
+                    }
+                )
+            }
+
             // S-005 Running state on Play page
             await run.shoot(
                 "play-running",

@@ -97,6 +97,7 @@ extension SelfTest {
             checkGameSettingsRoundTrip()
             await checkProfilesLaunchReportAndBackups(model: model)
             await checkDonorROMWiringAndCleanup(model: model)
+            await checkRecipeUpdateAndRebuildBanner(model: model)
             await checkLiveX1Build()
         }
     }
@@ -616,6 +617,98 @@ extension SelfTest {
                   && afterStartupX3 == expectedX3Path
                   && runROMAfterStartup.isEmpty,
               "after=\(afterStartupCleanup) expectedX3=\(expectedX3Path) leftovers=\(runROMAfterStartup.count)")
+    }
+
+    private static func checkRecipeUpdateAndRebuildBanner(model: AppModel) async {
+        let fm = FileManager.default
+        let tempRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-recipe-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer {
+            try? fm.removeItem(at: tempRoot)
+            try? fm.removeItem(at: DataFolder.recipeUpdateCache)
+            try? model.context.delete(model: Profile.self)
+            try? model.context.save()
+            model.recipeUpdateCache = RecipeUpdateCheck.Cache()
+            model.selection = nil
+        }
+
+        // 1. Daily cache write/read in /tmp
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var cache = RecipeUpdateCheck.Cache()
+        for game in Game.allCases {
+            if let recipe = BuildRecipe.current(for: game) {
+                cache.set(RecipeUpdateCheck.GameSnapshot(
+                    game: game,
+                    recipeVersion: recipe.version,
+                    pinnedCommit: recipe.commit,
+                    checkedAt: now
+                ))
+            }
+        }
+        try? RecipeUpdateCheck.write(cache, to: DataFolder.recipeUpdateCache)
+        let loaded = RecipeUpdateCheck.read(from: DataFolder.recipeUpdateCache)
+        check("recipe update cache writes and reads daily snapshots in /tmp",
+              loaded == cache
+                  && !RecipeUpdateCheck.isDue(for: .x1, in: loaded, now: now.addingTimeInterval(600))
+                  && RecipeUpdateCheck.isDue(for: .x1, in: loaded, now: now.addingTimeInterval(RecipeUpdateCheck.interval + 10)))
+
+        // 2. Outdated profile shows Rebuild banner and updates cleanly in /tmp while keeping saves, config.ini, and mods
+        let outdated = Profile(name: "Outdated X1", gameVersion: "2026.12.01.1", game: .x1)
+        model.context.insert(outdated)
+        try? model.context.save()
+        model.selection = outdated.uuid
+        SeedData.seedProfileFiles(for: outdated)
+        defer { try? fm.removeItem(at: outdated.folder) }
+
+        let customConfig = "[General]\nSkipLauncher = 1\n"
+        let customSRM = Data("KEEP_THIS_SAVE".utf8)
+        let customModState = "enabled = [\"megaman-x.character.zero\"]\n"
+        try? Data(customConfig.utf8).write(to: outdated.gameFolder.appending(path: "config.ini"))
+        try? customSRM.write(to: outdated.passwordSaveFile)
+        try? Data(customModState.utf8).write(to: outdated.gameFolder.appending(path: "mods/preloaded/state.toml"))
+
+        let available = model.availableRecipeUpdate(for: outdated)
+        check("outdated profile offers newer tested recipe for Rebuild banner",
+              available == BuildRecipe.x1,
+              "available=\(String(describing: available?.version))")
+
+        // Stage a fake rebuilt binary matching BuildRecipe.x1 and apply ProfileBuilder.update
+        let staged = tempRoot.appending(path: "rebuilt-x1", directoryHint: .isDirectory)
+        let mods = staged.appending(path: "mods/preloaded", directoryHint: .isDirectory)
+        let assets = staged.appending(path: "assets", directoryHint: .isDirectory)
+        let cacheDir = staged.appending(path: "cache/mmx-source", directoryHint: .isDirectory)
+        try? fm.createDirectory(at: mods, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: assets, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: cacheDir, withIntermediateDirectories: true)
+        let exec = staged.appending(path: Game.x1.executableName)
+        try? Data("#!/bin/sh\nexit 0\n".utf8).write(to: exec)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exec.path)
+        let cfg = staged.appending(path: "config.ini")
+        try? Data("[General]\nSkipLauncher = 0\n".utf8).write(to: cfg)
+
+        let built = GameBuilder.BuiltGame(
+            recipe: .x1,
+            root: staged,
+            executable: exec,
+            modsPreloaded: mods,
+            configINI: cfg,
+            assets: assets,
+            mmxSourceCache: cacheDir
+        )
+        let updated = try? ProfileBuilder.update(
+            built: built,
+            in: outdated.folder,
+            info: ProfileBuilder.Info(game: .x1, version: BuildRecipe.x1.version, installedAt: outdated.installedAt, romSHA256: Game.x1.expectedSHA256)
+        )
+        outdated.gameVersion = BuildRecipe.x1.version
+        try? model.context.save()
+
+        check("rebuilding outdated profile updates version, clears Rebuild banner, and keeps saves, config.ini, and mods",
+              updated != nil
+                  && model.availableRecipeUpdate(for: outdated) == nil
+                  && (try? String(contentsOf: outdated.gameFolder.appending(path: "config.ini"), encoding: .utf8)) == customConfig
+                  && (try? Data(contentsOf: outdated.passwordSaveFile)) == customSRM
+                  && (try? String(contentsOf: outdated.gameFolder.appending(path: "mods/preloaded/state.toml"), encoding: .utf8)) == customModState)
     }
 
     private static func checkROMVerificationAndCrossGameSlots(model: AppModel) async {

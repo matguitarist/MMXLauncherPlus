@@ -248,6 +248,29 @@ struct UpdateSettings: View {
                     .disabled(!AppUpdater.shared.isAvailable)
             }
         }
+        Section {
+            ForEach(Game.allCases) { game in
+                LabeledContent(game.displayName) {
+                    Text(recipeStatus(for: game))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            LabeledContent(recipeCheckedNote) {
+                Button(model.checkingRecipes ? String(localized: "Checking…") : String(localized: "Check Recipes")) {
+                    Task { await model.checkForRecipeUpdates(force: true) }
+                }
+                .disabled(model.checkingRecipes)
+            }
+            if let message = model.recipeCheckMessage {
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Build Recipes")
+        } footer: {
+            Text("Checked once a day. Rebuilding an outdated profile updates the game executable while keeping your saves, config.ini, and mods.")
+        }
     }
 
     static var version: String {
@@ -258,5 +281,23 @@ struct UpdateSettings: View {
         guard AppUpdater.shared.isAvailable else { return String(localized: "Updates are off in this build.") }
         guard let last = AppUpdater.shared.lastCheck else { return String(localized: "Looks once a day for a new version on GitHub.") }
         return String(localized: "Looks once a day for a new version on GitHub. Last checked \(last.formatted(.relative(presentation: .named))).")
+    }
+
+    private func recipeStatus(for game: Game) -> String {
+        guard let recipe = BuildRecipe.current(for: game) else {
+            return String(localized: "Unavailable")
+        }
+        let outdated = model.profiles(for: game).contains { model.availableRecipeUpdate(for: $0) != nil }
+        if outdated {
+            return String(localized: "\(recipe.version) · Rebuild available")
+        }
+        return recipe.version
+    }
+
+    private var recipeCheckedNote: String {
+        guard let last = model.recipeUpdateCache.lastCheckedAt else {
+            return String(localized: "Not checked yet")
+        }
+        return String(localized: "Last checked \(last.formatted(.relative(presentation: .named).locale(.app)))")
     }
 }

@@ -121,7 +121,7 @@ Depends: S-005, S-010, S-011
 Acceptance:
 - [unit] Recipe update check caches daily and compares recipe versions per game.
 - [self] Outdated profile shows Rebuild banner and updates cleanly in `/tmp`.
-Status: todo
+Status: done
 
 ### S-021 Sparkle signing, notarized DMG, and GitHub release
 As the owner, I can ship signed, notarized releases of MMX Launcher Plus with `tools/release.sh`.
