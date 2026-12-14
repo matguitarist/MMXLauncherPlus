@@ -107,6 +107,22 @@
         }
       }
     },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "fr": {
@@ -227,6 +243,56 @@
         }
       }
     },
+    "Back Up Saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder les parties"
+          }
+        }
+      }
+    },
+    "Back to Play": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour au jeu"
+          }
+        }
+      }
+    },
+    "Back up or restore mmx-password.srm and save states (⇧⌘B)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder ou restaurer mmx-password.srm et les états de sauvegarde (⇧⌘B)"
+          }
+        }
+      }
+    },
+    "Back up this profile’s password saves and save states to keep a copy you can restore.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardez les mots de passe et les états de sauvegarde de ce profil pour pouvoir les restaurer."
+          }
+        }
+      }
+    },
+    "Backed up as %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardé sous « %@ »."
+          }
+        }
+      }
+    },
     "Build Mega Man X": {
       "localizations": {
         "fr": {
@@ -253,6 +319,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sortie de compilation"
+          }
+        }
+      }
+    },
+    "Build a new Mega Man X profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler un nouveau profil Mega Man X"
           }
         }
       }
@@ -377,6 +453,36 @@
         }
       }
     },
+    "Choose a verified Mega Man X ROM first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’abord une ROM de Mega Man X vérifiée"
+          }
+        }
+      }
+    },
+    "Choose a verified ROM first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’abord une ROM vérifiée"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir…"
+          }
+        }
+      }
+    },
     "Compiling": {
       "localizations": {
         "fr": {
@@ -417,12 +523,32 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copie"
+          }
+        }
+      }
+    },
     "Couldn’t stage the built game files into the profile. Show Log has the details.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d’installer les fichiers compilés dans le profil. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer…"
           }
         }
       }
@@ -517,6 +643,16 @@
         }
       }
     },
+    "Duplicate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupliquer"
+          }
+        }
+      }
+    },
     "Expected an Apple Silicon (arm64) binary, got “%@”.": {
       "localizations": {
         "fr": {
@@ -549,6 +685,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attendue : %@ (.sfc, .smc, .zip ou .7z). Votre ROM reste sur place et n’est jamais copiée de façon permanente."
+          }
+        }
+      }
+    },
+    "Export Problem Report": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter le rapport d’incident"
           }
         }
       }
@@ -599,6 +745,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeu"
+          }
+        }
+      }
+    },
+    "Game Log…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal du jeu…"
           }
         }
       }
@@ -663,12 +819,42 @@
         }
       }
     },
+    "Inspect the game’s stdout/stderr log from the last run": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulter le journal stdout/stderr de la dernière partie"
+          }
+        }
+      }
+    },
     "Install Command Line Tools": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Installer les outils de ligne de commande"
+          }
+        }
+      }
+    },
+    "It quit with code %d and left a crash report.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il s’est arrêté avec le code %d et a laissé un rapport de plantage."
+          }
+        }
+      }
+    },
+    "It quit with code %d.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il s’est arrêté avec le code %d."
           }
         }
       }
@@ -683,12 +869,38 @@
         }
       }
     },
+    "Keep Playing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer à jouer"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Langue"
+          }
+        }
+      }
+    },
+    "Last played %@ · %@ in total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Last played %1$@ · %2$@ in total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joué %1$@ · %2$@ au total"
           }
         }
       }
@@ -745,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MMX Launcher Plus compile %1$@ localement à partir de votre propre ROM %2$@, en gardant config.ini, mmx-password.srm, les états de sauvegarde et les mods isolés par profil."
+          }
+        }
+      }
+    },
+    "MMX Launcher Plus couldn’t set up the profile. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MMX Launcher Plus n’a pas pu configurer le profil. %@"
           }
         }
       }
@@ -819,6 +1041,36 @@
         }
       }
     },
+    "Never": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
+        }
+      }
+    },
+    "Never played": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais joué"
+          }
+        }
+      }
+    },
+    "New Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil"
+          }
+        }
+      }
+    },
     "No Activity Yet": {
       "localizations": {
         "fr": {
@@ -849,6 +1101,16 @@
         }
       }
     },
+    "Play": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer"
+          }
+        }
+      }
+    },
     "Play %@ on This Mac": {
       "localizations": {
         "fr": {
@@ -865,6 +1127,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouable dans le jalon 1"
+          }
+        }
+      }
+    },
+    "Playing for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En jeu depuis %@"
+          }
+        }
+      }
+    },
+    "Playing…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En jeu…"
           }
         }
       }
@@ -889,6 +1171,16 @@
         }
       }
     },
+    "Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
+          }
+        }
+      }
+    },
     "Profiles": {
       "localizations": {
         "fr": {
@@ -899,12 +1191,42 @@
         }
       }
     },
+    "Progress since your last password save or save state is lost.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La progression depuis votre dernière sauvegarde par mot de passe ou état de sauvegarde est perdue."
+          }
+        }
+      }
+    },
+    "ROM Setup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuration de la ROM"
+          }
+        }
+      }
+    },
     "ROM recorded: %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "ROM enregistrée : %@"
+          }
+        }
+      }
+    },
+    "Read what the game wrote before it stopped": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire ce que le jeu a écrit avant de s’arrêter"
           }
         }
       }
@@ -929,6 +1251,26 @@
         }
       }
     },
+    "Rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler"
+          }
+        }
+      }
+    },
+    "Rebuild this profile in place while keeping saves, config.ini, and mods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler ce profil sur place en conservant les sauvegardes, config.ini et les mods"
+          }
+        }
+      }
+    },
     "Recompilations": {
       "localizations": {
         "fr": {
@@ -945,6 +1287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retirer la ROM"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer…"
           }
         }
       }
@@ -969,12 +1321,52 @@
         }
       }
     },
+    "Restored %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » restauré."
+          }
+        }
+      }
+    },
+    "Restored %@. The saves from before are in the list, marked “before restore”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » restauré. Les sauvegardes d’avant sont dans la liste, marquées « avant restauration »."
+          }
+        }
+      }
+    },
     "SHA-256 %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "SHA-256 %@"
+          }
+        }
+      }
+    },
+    "Save Backups…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardes…"
+          }
+        }
+      }
+    },
+    "Save logs, config.ini, and crash diagnostics to a zip without your ROM": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les journaux, config.ini et les diagnostics de plantage dans un zip, sans votre ROM"
           }
         }
       }
@@ -1031,6 +1423,26 @@
         }
       }
     },
+    "Show in Finder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "Start %@ (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer %@ (⌘R)"
+          }
+        }
+      }
+    },
     "Static recompilations by %@ on %@/snesrecomp. Saber Zero by %@; thanks to %@ contributors.": {
       "localizations": {
         "en": {
@@ -1043,6 +1455,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recompilations statiques par %1$@ sur %2$@/snesrecomp. Saber Zero par %3$@ ; merci aux contributeurs de %4$@."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        }
+      }
+    },
+    "Stop the game (⌘.)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le jeu (⌘.)"
+          }
+        }
+      }
+    },
+    "Stop the game?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le jeu ?"
           }
         }
       }
@@ -1073,6 +1515,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le chemin du dossier de compilation contient une espace, ce que CMake et Ninja ne gèrent pas."
+          }
+        }
+      }
+    },
+    "The build has no game executable in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation ne contient aucun exécutable du jeu."
           }
         }
       }
@@ -1117,12 +1569,72 @@
         }
       }
     },
+    "The game files couldn’t be put in place. There may not be enough space on the disk.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’installer les fichiers du jeu. Il n’y a peut-être pas assez d’espace disque."
+          }
+        }
+      }
+    },
+    "The game files of this profile are missing. Rebuild the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de jeu de ce profil sont introuvables. Recompilez d’abord le jeu."
+          }
+        }
+      }
+    },
+    "The game left nothing to report.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu n’a rien laissé à signaler."
+          }
+        }
+      }
+    },
+    "The game stopped unexpectedly": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu s’est arrêté de façon inattendue"
+          }
+        }
+      }
+    },
     "The new language applies after a restart.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "La nouvelle langue prendra effet au redémarrage."
+          }
+        }
+      }
+    },
+    "The profile’s saves couldn’t be preserved.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes du profil n’ont pas pu être conservées."
+          }
+        }
+      }
+    },
+    "The saves couldn’t be backed up, so nothing was rebuilt. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de sauvegarder les parties, rien n’a été recompilé. %@"
           }
         }
       }
@@ -1189,6 +1701,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce n’est pas une ROM SNES. Choisissez un fichier .sfc, .smc, .zip ou .7z."
+          }
+        }
+      }
+    },
+    "This profile has no saves yet. Play and save once, then back up.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce profil n’a pas encore de sauvegarde. Jouez et sauvegardez une fois avant de créer une copie."
+          }
+        }
+      }
+    },
+    "This zip has no Mega Man X save in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce zip ne contient aucune sauvegarde de Mega Man X."
           }
         }
       }
@@ -1261,6 +1793,22 @@
         }
       }
     },
+    "Unable to duplicate %@. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Unable to duplicate %1$@. %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de dupliquer %1$@. %2$@"
+          }
+        }
+      }
+    },
     "Unable to fetch the pinned sources from GitHub. Check your connection and try again.": {
       "localizations": {
         "fr": {
@@ -1271,12 +1819,62 @@
         }
       }
     },
+    "Unable to finish: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de terminer : %@"
+          }
+        }
+      }
+    },
+    "Unable to keep the saves of %@. Nothing was deleted.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de conserver les sauvegardes de %@. Rien n’a été supprimé."
+          }
+        }
+      }
+    },
+    "Unable to prepare your ROM for launch. There may not be enough space on the disk.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de préparer votre ROM pour le lancement. Il n’y a peut-être pas assez d’espace disque."
+          }
+        }
+      }
+    },
     "Unable to read this file. It may be damaged or inaccessible.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de lire ce fichier. Il est peut-être endommagé ou inaccessible."
+          }
+        }
+      }
+    },
+    "Unable to save the report. There may not be enough space on the disk.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer le rapport. Il n’y a peut-être pas assez d’espace disque."
+          }
+        }
+      }
+    },
+    "Unable to start the game: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lancer le jeu : %@"
           }
         }
       }
@@ -1423,6 +2021,16 @@
         }
       }
     },
+    "View Log": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le journal"
+          }
+        }
+      }
+    },
     "Waiting": {
       "localizations": {
         "fr": {
@@ -1479,6 +2087,26 @@
         }
       }
     },
+    "Your ROM can’t be found. If it was moved or deleted, choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ROM est introuvable. Si elle a été déplacée ou supprimée, choisissez-la à nouveau."
+          }
+        }
+      }
+    },
+    "Your ROM has changed since it was verified. Choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ROM a changé depuis sa vérification. Choisissez-la à nouveau."
+          }
+        }
+      }
+    },
     "Your ROM stays where it is. Click Build Mega Man X to compile the native Apple Silicon port.": {
       "localizations": {
         "fr": {
@@ -1505,6 +2133,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre profil compilé est prêt dans Profils. Vous pouvez en compiler un autre à tout moment."
+          }
+        }
+      }
+    },
+    "before rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant recompilation"
+          }
+        }
+      }
+    },
+    "before restore": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant restauration"
+          }
+        }
+      }
+    },
+    "less than a minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins d’une minute"
           }
         }
       }

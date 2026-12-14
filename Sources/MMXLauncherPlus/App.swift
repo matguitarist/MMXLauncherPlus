@@ -13,7 +13,7 @@ import SwiftUI
 //   MMXLauncherPlus                      the app
 //   APP_STORE=<file> MMXLauncherPlus     use the database <file> (in /tmp) instead of the real one
 //   APP_SNAPSHOT=<dir> MMXLauncherPlus   save PNGs of every page and Settings tab in light and dark mode, then quit
-//   APP_SEED=1 MMXLauncherPlus           with APP_STORE: sample log lines for snapshots
+//   APP_SEED=1 MMXLauncherPlus           with APP_STORE: sample profiles and log lines for snapshots
 //   MMXLauncherPlus --selftest           run the self-test on a /tmp store and quit with 0 or 1
 //   APP_ACCENT=<id> MMXLauncherPlus      run with another accent from Theme.all (UI/Theme.swift)
 //   APP_GRID=1 MMXLauncherPlus           draw the 4 pt grid and layout probes over the window
@@ -41,10 +41,64 @@ struct MMXLauncherPlusApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Choose ROM…") {
                     model.sidebar = SidebarItem(model.activeGame)
+                    model.forceWelcome = true
                     model.showChooser = true
                 }
                 .keyboardShortcut("o")
                 .disabled(model.isCheckingROM)
+            }
+            CommandMenu("Game") {
+                Button("Play") {
+                    model.sidebar = SidebarItem(model.activeGame)
+                    model.forceWelcome = false
+                    Task { await model.play() }
+                }
+                .keyboardShortcut("r")
+                .disabled(model.isPlaying || model.install != nil || model.currentProfile == nil)
+
+                Button("Stop") {
+                    model.sidebar = SidebarItem(model.activeGame)
+                    model.confirmStop = true
+                }
+                .keyboardShortcut(".")
+                .disabled(!model.isPlaying)
+            }
+            CommandMenu("Profile") {
+                let profile = model.currentProfile
+                let off = profile == nil || model.renameTarget != nil || model.deleteTarget != nil
+                let busy = profile.map(model.isBusy) == true
+                let canRebuild = !off && !busy && !model.isPlaying
+                    && profile.flatMap { BuildRecipe.current(for: $0.game) } != nil
+                    && profile.flatMap { model.rom(for: $0.game) } != nil
+
+                Button("Rename…") { model.renameTarget = profile }
+                    .disabled(off)
+                Button("Duplicate") { if let profile { model.startDuplicate(profile) } }
+                    .keyboardShortcut("d")
+                    .disabled(off || model.duplicating || busy)
+                Button("Show in Finder") { if let profile { model.reveal(profile) } }
+                    .keyboardShortcut("r", modifiers: [.command, .option])
+                    .disabled(off)
+                Button("Rebuild") {
+                    if let profile {
+                        model.selection = profile.uuid
+                        model.forceWelcome = false
+                        model.sidebar = SidebarItem(profile.game)
+                        model.startInstall(for: profile.game, rebuilding: profile)
+                    }
+                }
+                .disabled(!canRebuild)
+                Divider()
+                Button("Back Up Saves") { if let profile { model.startBackup(profile) } }
+                    .keyboardShortcut("b")
+                    .disabled(off || model.backingUp || model.backupsFor != nil)
+                Button("Save Backups…") { model.backupsFor = profile }
+                    .keyboardShortcut("b", modifiers: [.command, .shift])
+                    .disabled(off || model.backupsFor != nil)
+                Divider()
+                Button("Delete…") { model.deleteTarget = profile }
+                    .keyboardShortcut(.delete)
+                    .disabled(off || busy)
             }
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
             StandardCommands(
@@ -89,6 +143,7 @@ final class AppModel {
         didSet {
             if let game = sidebar?.game {
                 activeGame = game
+                forceWelcome = false
                 if let notice = crossGameNotice, notice.pageGame != game {
                     crossGameNotice = nil
                 }
@@ -113,9 +168,29 @@ final class AppModel {
     var showChooser = false
     var crossGameNotice: CrossGameNotice?
     var selection: UUID?
+    var forceWelcome = false
+
+    var game: GameRunner? { didSet { playStartedAt = game?.startedAt } }
+    var playStartedAt: Date?
+    var startingGame = false
+    var playFailure: GameRunner.StartError?
+    var confirmStop = false
+    var lastGameFailure: GameFailure?
+    var logSheet: LogSheetItem?
+    var reportError: String?
+
     var install: InstallState?
     var installTask: Task<Void, Never>?
     var buildCancel: Shell.CancelFlag?
+
+    var renameTarget: Profile?
+    var deleteTarget: Profile?
+    var duplicating = false
+    var profileMessage: ProfileMessage?
+    var backupsFor: Profile?
+    var backingUp = false
+    var backupMessage: String?
+    var backupError: String?
 
     init(container: ModelContainer) {
         self.container = container
@@ -143,6 +218,15 @@ final class AppModel {
         (try? context.fetch(FetchDescriptor<Profile>(sortBy: [SortDescriptor(\.installedAt, order: .reverse)]))) ?? []
     }
 
+    func profiles(for game: Game) -> [Profile] {
+        profiles.filter { $0.game == game }
+    }
+
+    func profile(for game: Game, from list: [Profile]? = nil) -> Profile? {
+        let mine = (list ?? profiles).filter { $0.game == game }
+        return mine.first { $0.uuid == selection } ?? mine.first
+    }
+
     func newestProfile(of game: Game) -> Profile? {
         profiles.first { $0.game == game }
     }
@@ -154,8 +238,7 @@ final class AppModel {
     }
 
     var currentProfile: Profile? {
-        let mine = profiles.filter { $0.game == activeGame }
-        return mine.first { $0.uuid == selection } ?? mine.first
+        profile(for: activeGame)
     }
 
     func rom(for game: Game) -> RomSource? {
@@ -225,7 +308,7 @@ final class AppModel {
     }
 
     func load() {
-        TemporaryROM.removeLeftovers(in: DataFolder.runROM)
+        GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
         let profileCount = (try? context.fetchCount(FetchDescriptor<Profile>())) ?? 0
         log.post(.info, "Opened the database (\(profileCount) profiles)", source: "App")
     }

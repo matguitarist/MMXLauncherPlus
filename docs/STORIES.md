@@ -51,7 +51,7 @@ Acceptance:
 - [unit] `SaveBackup` creates dated zip backups, restores safely, and prunes old backups without touching ROMs.
 - [self] Profiles can be created, renamed, duplicated, backed up, restored, and deleted in `/tmp`.
 - [snap] Play page, Profiles page, Save Backups sheet, and Game Log sheet pass grid checks in light and dark mode.
-Status: todo
+Status: done
 
 ### S-006 Per-profile Display, Sound, and Controls settings (`config.ini`)
 As the player, I configure widescreen, display aspect, window scale, fullscreen, linear filtering, sprite limits, audio, and P1/P2 keyboard & controller bindings per profile via `config.ini`.

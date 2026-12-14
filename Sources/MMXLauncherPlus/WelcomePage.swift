@@ -61,6 +61,17 @@ struct WelcomePage: View {
                         }
                         .gridProbe("game-donor-pills", area: "game-page", edge: "leading")
                     }
+
+                    if game.isPlayableInCurrentMilestone, model.forceWelcome, model.newestProfile(of: game) != nil {
+                        HStack {
+                            Button("Back to Play", systemImage: "arrow.left") {
+                                model.forceWelcome = false
+                            }
+                            .buttonStyle(.borderless)
+                            Spacer(minLength: 0)
+                        }
+                        .gridProbe("game-back-to-play", area: "game-page", edge: "leading")
+                    }
                 }
                 .padding(Space.xl)
                 .frame(width: 600)
@@ -73,11 +84,6 @@ struct WelcomePage: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle(game.displayName)
-        .fileImporter(isPresented: $model.showChooser, allowedContentTypes: Self.romTypes) { result in
-            if case .success(let url) = result {
-                Task { await model.choose(url, on: game) }
-            }
-        }
         .onChange(of: announcement(for: state)) { _, text in
             AccessibilityNotification.Announcement(text).post()
         }

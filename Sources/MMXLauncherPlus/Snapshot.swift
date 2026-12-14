@@ -5,6 +5,10 @@ import SwiftData
 import SwiftUI
 
 enum Snapshot {
+    static func sheet() -> NSWindow? {
+        NSApp.windows.first { $0.isSheet && $0.isVisible }
+    }
+
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
         guard let run = SnapshotRun.requested(layoutData: { GridProbes.shared.layoutData(window: $0) }) else { return }
         Task {
@@ -13,13 +17,89 @@ enum Snapshot {
                 model.sidebar = SidebarItem(rawValue: $0)!
             }
 
-            // S-002 ROM verification states
+            // S-005 Play failure banner & Game Log sheet
+            let x1Profile = model.profile(for: .x1)
+            if let profile = x1Profile, run.wants("play-failed", in: "states") || run.wants("log-sheet", in: "sheets") {
+                let gameLog = SeedData.seedGameLog(for: profile)
+                model.sidebar = .x1
+                model.forceWelcome = false
+                model.lastGameFailure = GameFailure(
+                    profile: profile.uuid,
+                    log: gameLog,
+                    status: 134,
+                    pid: 4218,
+                    gameFolder: profile.gameFolder,
+                    newCrashFiles: ["crash_report_20261212.json"]
+                )
+                await run.shoot("play-failed", in: "states", settle: .seconds(0.8))
+
+                if run.wants("log-sheet", in: "sheets") {
+                    model.showGameLog(for: profile)
+                    await run.forEachAppearance { look in
+                        await run.pause(.seconds(1.2))
+                        await run.capture("log-sheet", look, window: sheet())
+                    }
+                    model.logSheet = nil
+                    await run.pause(.seconds(0.5))
+                }
+                model.lastGameFailure = nil
+            }
+
+            // S-005 Save Backups sheet
+            if run.wants("saves", in: "sheets"), let profile = x1Profile {
+                SeedData.seedProfileFiles(for: profile)
+                let folder = DataFolder.backups(for: profile.uuid)
+                if ProfileBuilder.listBackups(in: folder).isEmpty {
+                    let yesterday = Date.now.addingTimeInterval(-86400)
+                    _ = try? await ProfileBuilder.backupSaves(
+                        gameFolder: profile.gameFolder,
+                        into: folder,
+                        profileName: profile.name,
+                        label: String(localized: "before restore"),
+                        date: yesterday
+                    )
+                    _ = try? await ProfileBuilder.backupSaves(
+                        gameFolder: profile.gameFolder,
+                        into: folder,
+                        profileName: profile.name
+                    )
+                }
+                model.sidebar = .x1
+                model.forceWelcome = false
+                model.backupsFor = profile
+                model.backupMessage = String(localized: "Backed up as \(ProfileBuilder.listBackups(in: folder).first?.name ?? "").")
+                await run.forEachAppearance { look in
+                    await run.pause(.seconds(1.2))
+                    await run.capture("saves", look, window: sheet())
+                }
+                model.backupsFor = nil
+                model.backupMessage = nil
+                await run.pause(.seconds(0.5))
+            }
+
+            // S-005 Running state on Play page
+            await run.shoot(
+                "play-running",
+                in: "states",
+                settle: .seconds(0.8),
+                show: {
+                    model.sidebar = .x1
+                    model.forceWelcome = false
+                    model.playStartedAt = Date.now.addingTimeInterval(-754)
+                },
+                hide: {
+                    model.playStartedAt = nil
+                }
+            )
+
+            // S-002 ROM verification states (with forceWelcome = true so WelcomePage renders even with a built profile)
             await run.shoot(
                 "welcome-error",
                 in: "states",
                 settle: .seconds(0.8),
                 show: {
                     model.sidebar = .x1
+                    model.forceWelcome = true
                     model.crossGameNotice = nil
                     model.welcomeStates[.x1] = .failed(
                         .wrongRevisionOrPatched(
@@ -34,6 +114,7 @@ enum Snapshot {
                 },
                 hide: {
                     model.welcomeStates[.x1] = model.rom(for: .x1) != nil ? .ready : .empty
+                    model.forceWelcome = false
                 }
             )
 
@@ -43,6 +124,7 @@ enum Snapshot {
                 settle: .seconds(0.8),
                 show: {
                     model.sidebar = .x1
+                    model.forceWelcome = true
                     model.crossGameNotice = CrossGameNotice(
                         savedGame: .x2,
                         pageGame: .x1,
@@ -51,6 +133,7 @@ enum Snapshot {
                 },
                 hide: {
                     model.crossGameNotice = nil
+                    model.forceWelcome = false
                 }
             )
 
@@ -60,32 +143,16 @@ enum Snapshot {
                 settle: .seconds(0.8),
                 show: {
                     model.sidebar = .x1
+                    model.forceWelcome = true
                     model.crossGameNotice = nil
-                    if model.rom(for: .x1) == nil {
-                        model.context.insert(
-                            RomSource(
-                                game: .x1,
-                                url: URL(fileURLWithPath: "/Users/Shared/ROMs/Mega Man X (USA) (Rev 1).sfc"),
-                                kind: .file,
-                                sha256: Game.x1.expectedSHA256,
-                                crc32: Game.x1.expectedCRC32,
-                                hasCopierHeader: false
-                            )
-                        )
-                        try? model.context.save()
-                    }
                     model.welcomeStates[.x1] = .ready
                 },
                 hide: {
-                    for old in (try? model.context.fetch(FetchDescriptor<RomSource>())) ?? [] where old.game == .x1 {
-                        model.context.delete(old)
-                    }
-                    try? model.context.save()
-                    model.welcomeStates[.x1] = .empty
+                    model.forceWelcome = false
                 }
             )
 
-            // S-004 Install progress state
+            // S-004 Install progress states
             await run.shoot(
                 "install",
                 in: "states",

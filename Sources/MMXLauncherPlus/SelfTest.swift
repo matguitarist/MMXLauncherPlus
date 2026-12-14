@@ -93,6 +93,7 @@ extension SelfTest {
             await checkROMVerificationAndCrossGameSlots(model: model)
             checkBuildTools()
             checkBuildRecipeAndLinks()
+            await checkProfilesLaunchReportAndBackups(model: model)
             await checkLiveX1Build()
         }
     }
@@ -205,6 +206,206 @@ extension SelfTest {
         check("BuildTools.cmakeBaseArguments isolates prefix paths and sets arm64",
               cmakeArgs.contains("-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local")
                   && cmakeArgs.contains("-DCMAKE_OSX_ARCHITECTURES=arm64"))
+    }
+
+    private static func checkProfilesLaunchReportAndBackups(model: AppModel) async {
+        let fm = FileManager.default
+        let tempRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-profiles-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer {
+            try? fm.removeItem(at: tempRoot)
+            try? model.context.delete(model: Profile.self)
+            try? model.context.delete(model: RomSource.self)
+            try? model.context.save()
+            model.profileMessage = nil
+            model.backupMessage = nil
+            model.backupError = nil
+            model.lastGameFailure = nil
+            model.playFailure = nil
+            model.selection = nil
+        }
+
+        // Prepare a fake built game in /tmp.
+        func makeFakeBuild(version: String, marker: String, exitCode: Int32) -> GameBuilder.BuiltGame {
+            let staged = tempRoot.appending(path: "build-\(version)-\(UUID().uuidString)", directoryHint: .isDirectory)
+            let mods = staged.appending(path: "mods/preloaded", directoryHint: .isDirectory)
+            let assets = staged.appending(path: "assets", directoryHint: .isDirectory)
+            let cache = staged.appending(path: "cache/mmx-source", directoryHint: .isDirectory)
+            try? fm.createDirectory(at: mods.appending(path: "packages/zero", directoryHint: .isDirectory), withIntermediateDirectories: true)
+            try? fm.createDirectory(at: assets, withIntermediateDirectories: true)
+            try? fm.createDirectory(at: cache, withIntermediateDirectories: true)
+
+            let exec = staged.appending(path: Game.x1.executableName)
+            let script = """
+            #!/bin/sh
+            echo "[host +0.010s] \(marker)"
+            exit \(exitCode)
+            """
+            try? Data(script.utf8).write(to: exec)
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exec.path)
+            try? Data("pkg=\(marker)".utf8).write(to: mods.appending(path: "packages/zero/manifest.toml"))
+            try? Data("default_state = true\n".utf8).write(to: mods.appending(path: "state.toml"))
+            try? Data("asset=\(marker)".utf8).write(to: assets.appending(path: "boxart.tga"))
+            try? Data("cache=\(marker)".utf8).write(to: cache.appending(path: "saber-v1.bin"))
+            let cfg = staged.appending(path: "config.ini")
+            try? Data("[General]\nSkipLauncher = 0\n".utf8).write(to: cfg)
+
+            let recipe = BuildRecipe(
+                version: version,
+                game: .x1,
+                repoURL: BuildRecipe.x1.repoURL,
+                commit: BuildRecipe.x1.commit,
+                snesrecompCommit: BuildRecipe.x1.snesrecompCommit,
+                recompUICommit: BuildRecipe.x1.recompUICommit
+            )
+            return GameBuilder.BuiltGame(
+                recipe: recipe,
+                root: staged,
+                executable: exec,
+                modsPreloaded: mods,
+                configINI: cfg,
+                assets: assets,
+                mmxSourceCache: cache
+            )
+        }
+
+        // 1. Install profile into /tmp DataFolder
+        let v1Build = makeFakeBuild(version: "2026.12.12.1", marker: "v1-ok", exitCode: 0)
+        let profile = Profile(name: "Mega Man X", gameVersion: "2026.12.12.1", game: .x1)
+        let installedGameDir = try? ProfileBuilder.install(
+            built: v1Build,
+            into: profile.folder,
+            info: ProfileBuilder.Info(game: .x1, version: "2026.12.12.1", romSHA256: Game.x1.expectedSHA256)
+        )
+        model.context.insert(profile)
+        try? model.context.save()
+        model.selection = profile.uuid
+        check("ProfileBuilder.install populates game folder and profile.json",
+              installedGameDir != nil
+                  && fm.isExecutableFile(atPath: profile.executable.path)
+                  && fm.fileExists(atPath: profile.gameFolder.appending(path: "mods/preloaded/packages/zero/manifest.toml").path)
+                  && fm.fileExists(atPath: profile.gameFolder.appending(path: "assets/boxart.tga").path)
+                  && fm.fileExists(atPath: profile.gameFolder.appending(path: "cache/mmx-source/saber-v1.bin").path)
+                  && ProfileBuilder.Info.read(from: profile.folder)?.version == "2026.12.12.1")
+
+        // 2. Rename
+        model.rename(profile, to: "  Zero   Quest ")
+        check("Profile rename trims and collapses spaces", profile.name == "Zero Quest", profile.name)
+
+        // 3. No-saves backup error, then write password save + save state + custom config/mod state, then back up & restore
+        let noSavesBackup = await model.backUpSaves(profile)
+        check("backing up a profile with no saves reports SaveBackup.Failure.noSaves",
+              noSavesBackup == nil && model.backupError == SaveBackup.Failure.noSaves.message,
+              model.backupError ?? "")
+
+        let playerConfig = "[General]\nSkipLauncher = 1\n"
+        let playerSRM = Data("MMX_PASSWORD_SAVE_V1".utf8)
+        let playerSRMBak = Data("MMX_PASSWORD_BAK_V1".utf8)
+        let playerSlot = Data("MMX_SAVE_STATE_V1".utf8)
+        let playerModState = "enabled = [\"zero\"]\n"
+        try? Data(playerConfig.utf8).write(to: profile.gameFolder.appending(path: "config.ini"))
+        try? playerSRM.write(to: profile.passwordSaveFile)
+        try? playerSRMBak.write(to: profile.gameFolder.appending(path: "mmx-password.srm.bak"))
+        try? fm.createDirectory(at: profile.savesFolder, withIntermediateDirectories: true)
+        try? playerSlot.write(to: profile.savesFolder.appending(path: "slot0.state"))
+        try? Data(playerModState.utf8).write(to: profile.gameFolder.appending(path: "mods/preloaded/state.toml"))
+
+        let backupZip = await model.backUpSaves(profile)
+        let backupsFolder = DataFolder.backups(for: profile.uuid)
+        check("SaveBackup creates dated zip of mmx-password.srm and saves/",
+              backupZip.map { fm.fileExists(atPath: $0.path) && $0.deletingLastPathComponent() == backupsFolder } == true,
+              model.backupError ?? "")
+
+        try? Data("MODIFIED_SRM".utf8).write(to: profile.passwordSaveFile)
+        try? Data("MODIFIED_SLOT".utf8).write(to: profile.savesFolder.appending(path: "slot0.state"))
+        if let backupZip {
+            let restored = await model.restoreSaves(profile, from: backupZip)
+            check("SaveBackup restore puts back mmx-password.srm and saves/ and creates before-restore backup",
+                  restored
+                      && (try? Data(contentsOf: profile.passwordSaveFile)) == playerSRM
+                      && (try? Data(contentsOf: profile.savesFolder.appending(path: "slot0.state"))) == playerSlot
+                      && ProfileBuilder.listBackups(in: backupsFolder).contains { $0.name.contains(String(localized: "before restore")) },
+                  model.backupError ?? "")
+        }
+
+        // 4. Duplicate
+        let copy = await model.duplicate(profile)
+        check("Profile duplicate creates copy with saves and selects it",
+              copy?.name == "Zero Quest \(String(localized: "Copy"))"
+                  && model.currentProfile?.uuid == copy?.uuid
+                  && copy.map { fm.fileExists(atPath: $0.passwordSaveFile.path) } == true,
+              copy?.name ?? "none")
+        if let copy {
+            await model.delete(copy, keepSaves: false)
+            check("Profile delete without keepSaves removes folder", !fm.fileExists(atPath: copy.folder.path))
+        }
+        model.selection = profile.uuid
+
+        // 5. Rebuild in place preserves config.ini, mmx-password.srm, saves/, and mods/preloaded/state.toml
+        let v2Build = makeFakeBuild(version: "2026.12.15.1", marker: "v2-crash", exitCode: 134)
+        let rebuiltDir = try? ProfileBuilder.update(
+            built: v2Build,
+            in: profile.folder,
+            info: ProfileBuilder.Info(game: .x1, version: "2026.12.15.1", installedAt: profile.installedAt, romSHA256: Game.x1.expectedSHA256)
+        )
+        check("ProfileBuilder.update updates binaries while preserving config.ini, mmx-password.srm, saves/, and state.toml",
+              rebuiltDir != nil
+                  && (try? String(contentsOf: profile.gameFolder.appending(path: "assets/boxart.tga"), encoding: .utf8)) == "asset=v2-crash"
+                  && (try? String(contentsOf: profile.gameFolder.appending(path: "config.ini"), encoding: .utf8)) == playerConfig
+                  && (try? Data(contentsOf: profile.passwordSaveFile)) == playerSRM
+                  && (try? Data(contentsOf: profile.gameFolder.appending(path: "mmx-password.srm.bak"))) == playerSRMBak
+                  && (try? Data(contentsOf: profile.savesFolder.appending(path: "slot0.state"))) == playerSlot
+                  && (try? String(contentsOf: profile.gameFolder.appending(path: "mods/preloaded/state.toml"), encoding: .utf8)) == playerModState)
+
+        // 6. Launch via GameRunner with archived ROM -> TemporaryROM unpacked, non-zero exit detected, TemporaryROM cleaned, report zip excludes ROM
+        let romData = syntheticLoROM(title: "MEGAMAN X", country: 1, version: 1, fill: 0x11)
+        let romSHA = ROMCheck.sha256(of: romData)
+        let romSfc = tempRoot.appending(path: "mmx.sfc")
+        let romZip = tempRoot.appending(path: "mmx.zip")
+        try? romData.write(to: romSfc)
+        _ = try? await Zip.pack(files: [romSfc], to: romZip)
+        let romSource = RomSource(game: .x1, url: romZip, kind: .zip, member: "mmx.sfc", sha256: romSHA)
+        model.context.insert(romSource)
+        try? model.context.save()
+
+        await model.play()
+        for _ in 0..<100 where model.isPlaying {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        let leftoverROMs = (try? fm.contentsOfDirectory(atPath: DataFolder.runROM.path)) ?? []
+        check("GameRunner records play stats, captures crash status 134, and cleans TemporaryROM",
+              profile.lastPlayedAt != nil
+                  && model.lastGameFailure?.status == 134
+                  && leftoverROMs.isEmpty,
+              "status=\(String(describing: model.lastGameFailure?.status)) runROM=\(leftoverROMs.count)")
+
+        // Put a decoy ROM in gameFolder to verify GameReport never includes it.
+        try? Data("DECOY_ROM".utf8).write(to: profile.gameFolder.appending(path: "mmx.sfc"))
+        try? Data("{\"ok\":false}".utf8).write(to: profile.gameFolder.appending(path: "last_run_report.json"))
+        let reportZip = await model.reportProblem(reveal: false)
+        let reportEntries = reportZip.flatMap { try? Zip.names($0) } ?? []
+        check("GameReport zip includes about.txt, session log, config.ini, last_run_report.json, and excludes ROMs",
+              reportEntries.contains("about.txt")
+                  && reportEntries.contains("config.ini")
+                  && reportEntries.contains("last_run_report.json")
+                  && !reportEntries.contains("mmx.sfc"),
+              reportEntries.joined(separator: ", "))
+        if let reportZip { try? fm.removeItem(at: reportZip) }
+
+        // 7. Delete with keepSaves moves saves & settings to Kept Saves
+        await model.delete(profile, keepSaves: true)
+        var keptFolder: URL?
+        if case .kept(_, let folder) = model.profileMessage { keptFolder = folder }
+        check("Profile delete with keepSaves preserves saves/, mmx-password.srm, config.ini, and state.toml in Kept Saves",
+              !fm.fileExists(atPath: profile.folder.path)
+                  && keptFolder.map {
+                      fm.fileExists(atPath: $0.appending(path: "saves/slot0.state").path)
+                          && fm.fileExists(atPath: $0.appending(path: "mmx-password.srm").path)
+                          && fm.fileExists(atPath: $0.appending(path: "config.ini").path)
+                          && fm.fileExists(atPath: $0.appending(path: "mods/preloaded/state.toml").path)
+                  } == true,
+              keptFolder?.path ?? "none")
+        if let keptFolder { try? fm.removeItem(at: keptFolder) }
     }
 
     private static func checkROMVerificationAndCrossGameSlots(model: AppModel) async {
