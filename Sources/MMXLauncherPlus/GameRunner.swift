@@ -12,6 +12,7 @@ final class GameRunner {
     let log: URL
     private let process: Shell.RunningCommand
     private let rom: TemporaryROM
+    let donorSession: GameLaunch.DonorSession
     private(set) var stoppedByUser = false
     let gameFolder: URL
     let crashFilesBefore: Set<String>
@@ -56,6 +57,7 @@ final class GameRunner {
     init(
         profile: Profile,
         rom source: GameLaunch.ROM,
+        donorROMs: [GameLaunch.ROM] = [],
         extraArguments: [String] = [],
         environment extra: [String: String] = [:],
         onExit: @escaping @MainActor (Int32) -> Void
@@ -70,6 +72,20 @@ final class GameRunner {
         } catch {
             throw .rom(error)
         }
+
+        let preparedDonors: GameLaunch.DonorSession
+        do {
+            preparedDonors = try await GameLaunch.prepareDonorROMs(
+                donorROMs,
+                for: profile.game,
+                in: profile.gameFolder,
+                temporaryRoot: DataFolder.runROM
+            )
+        } catch {
+            rom.discard()
+            throw .couldNotStart(error.localizedDescription)
+        }
+        donorSession = preparedDonors
 
         let logs = Self.logFolder(for: profile)
         try? fm.createDirectory(at: logs, withIntermediateDirectories: true)
@@ -102,6 +118,7 @@ final class GameRunner {
             ) { output in
                 let status = output.signal ?? output.status
                 rom.discard()
+                preparedDonors.cleanup(in: gameDir)
                 GameLaunch.removeRomConfig(in: gameDir)
                 Task { @MainActor in
                     onExit(status)
@@ -109,6 +126,7 @@ final class GameRunner {
             }
         } catch {
             rom.discard()
+            preparedDonors.cleanup(in: gameDir)
             GameLaunch.removeRomConfig(in: gameDir)
             throw .couldNotStart(error.localizedDescription)
         }
@@ -136,13 +154,19 @@ final class GameRunner {
 
 extension RomSource {
     var launchROM: GameLaunch.ROM {
-        GameLaunch.ROM(
-            url: url,
+        resolvedLaunchROM().rom
+    }
+
+    func resolvedLaunchROM() -> (url: URL, rom: GameLaunch.ROM) {
+        let resolvedURL = url
+        let rom = GameLaunch.ROM(
+            url: resolvedURL,
             game: game,
             kind: ROMCheck.Kind(rawValue: kindRaw) ?? .file,
             member: member,
             sha256: sha256
         )
+        return (resolvedURL, rom)
     }
 }
 
@@ -162,21 +186,46 @@ extension AppModel {
         }
 
         log.post(.info, "Starting \(profile.name) (\(profile.gameVersion)) from \(profile.gameFolder.path)", source: "Play")
-        let scoped = source.url.startAccessingSecurityScopedResource()
+        let (mainURL, launchROM) = source.resolvedLaunchROM()
+        var scopedAccesses: [(URL, Bool)] = [(mainURL, mainURL.startAccessingSecurityScopedResource())]
+
+        var donorLaunchROMs: [GameLaunch.ROM] = []
+        if profile.game == .x1 {
+            for donorGame in [Game.x2, Game.x3] {
+                guard let donorSource = rom(for: donorGame) else { continue }
+                let (donorURL, donorROM) = donorSource.resolvedLaunchROM()
+                scopedAccesses.append((donorURL, donorURL.startAccessingSecurityScopedResource()))
+                donorLaunchROMs.append(donorROM)
+            }
+        }
+
+        let releases = scopedAccesses
+        let stopAccesses: @Sendable () -> Void = {
+            for (url, active) in releases where active {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
         do {
-            let launchROM = source.launchROM
             let runner = try await GameRunner(
                 profile: profile,
                 rom: launchROM,
+                donorROMs: donorLaunchROMs,
                 extraArguments: extraArguments,
                 environment: environment
             ) { [weak self] status in
-                if scoped { source.url.stopAccessingSecurityScopedResource() }
+                stopAccesses()
                 self?.gameEnded(status: status)
+            }
+            for (key, path) in runner.donorSession.wiredResources.sorted(by: { $0.key < $1.key }) {
+                log.post(.info, "Wired donor ROM \(key) -> \(path)", source: "Mods")
+            }
+            for (donorGame, problem) in runner.donorSession.failures.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+                log.post(.warning, "Skipped \(donorGame.shortName) donor ROM (\(problem))", source: "Mods")
             }
             game = runner
         } catch {
-            if scoped { source.url.stopAccessingSecurityScopedResource() }
+            stopAccesses()
             log.post(.error, "\(error.message) (\(error))", source: "Play")
             playFailure = error
         }

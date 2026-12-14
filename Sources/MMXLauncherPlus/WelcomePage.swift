@@ -361,13 +361,14 @@ private struct CrossGameNoticeBanner: View {
     }
 }
 
-private struct DonorROMStatusBar: View {
+struct DonorROMStatusBar: View {
     let x2ROM: RomSource?
     let x3ROM: RomSource?
+    var centered: Bool = false
     let openGame: (Game) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
+        VStack(alignment: centered ? .center : .leading, spacing: Space.sm) {
             Text("Donor ROMs for X1 Mods")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -389,11 +390,13 @@ private struct DonorROMStatusBar: View {
                     openGame(.x3)
                 }
 
-                Spacer(minLength: 0)
+                if !centered {
+                    Spacer(minLength: 0)
+                }
             }
         }
         .padding(Space.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: centered ? nil : .infinity, alignment: centered ? .center : .leading)
         .cardBackground(Radius.banner)
     }
 }

@@ -71,7 +71,7 @@ Acceptance:
 - [unit] Mod state writer updates `[[shared_resource]]` entries for `megaman-x.source.x2` and `megaman-x.source.x3` without clobbering other mod settings.
 - [unit] Archived `.zip`/`.7z` donor ROMs unpack via `TemporaryROM` before Play and are deleted on exit and next launch.
 - [self] X2 and X3 pages show verified ROM status, donor-ready badge for X1 mods, and clear "Playable in next milestone" note.
-Status: todo
+Status: done
 
 ## M2 Mega Man X2 & X3 Playable + Mods & Polish (0.2.0)
 

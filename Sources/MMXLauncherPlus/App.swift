@@ -309,6 +309,7 @@ final class AppModel {
     }
 
     func load() {
+        GameLaunch.removeLeftoverDonorState(in: DataFolder.profiles, temporaryRoot: DataFolder.runROM)
         GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
         let profileCount = (try? context.fetchCount(FetchDescriptor<Profile>())) ?? 0
         log.post(.info, "Opened the database (\(profileCount) profiles)", source: "App")

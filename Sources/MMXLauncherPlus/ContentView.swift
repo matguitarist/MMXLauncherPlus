@@ -212,6 +212,16 @@ struct ProfileSummary: View {
                     .help("Inspect the game’s stdout/stderr log from the last run")
                 }
 
+                if profile.game == .x1 {
+                    DonorROMStatusBar(
+                        x2ROM: model.rom(for: .x2),
+                        x3ROM: model.rom(for: .x3),
+                        centered: true
+                    ) { target in
+                        model.sidebar = SidebarItem(target)
+                    }
+                }
+
                 if let failure = model.lastGameFailure, failure.profile == profile.uuid, !model.isPlaying {
                     FailureBanner(failure: failure, profile: profile)
                 }

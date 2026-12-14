@@ -2,6 +2,7 @@ import AppKit
 import AppTestKit
 import ArchiveKit
 import Foundation
+import LauncherKit
 import LogKit
 import MMXLauncherPlusKit
 import ProcessKit
@@ -95,6 +96,7 @@ extension SelfTest {
             checkBuildRecipeAndLinks()
             checkGameSettingsRoundTrip()
             await checkProfilesLaunchReportAndBackups(model: model)
+            await checkDonorROMWiringAndCleanup(model: model)
             await checkLiveX1Build()
         }
     }
@@ -468,6 +470,144 @@ extension SelfTest {
                   } == true,
               keptFolder?.path ?? "none")
         if let keptFolder { try? fm.removeItem(at: keptFolder) }
+    }
+
+    private static func checkDonorROMWiringAndCleanup(model: AppModel) async {
+        let fm = FileManager.default
+        let tempRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-donor-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer {
+            try? fm.removeItem(at: tempRoot)
+            try? model.context.delete(model: Profile.self)
+            try? model.context.delete(model: RomSource.self)
+            try? model.context.save()
+            model.lastGameFailure = nil
+            model.playFailure = nil
+            model.selection = nil
+        }
+
+        // 1. ModState preserves [mods], [[package]], and comments while updating/clearing [[shared_resource]]
+        let stateCheckDir = tempRoot.appending(path: "state-check", directoryHint: .isDirectory)
+        let stateCheckURL = ModState.file(in: stateCheckDir)
+        try? fm.createDirectory(at: stateCheckURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let seededToml = """
+        # Keep this header
+        [mods]
+        enabled = ["megaman-x.character.zero", "megaman-x.weapons.x2"]
+
+        [[package]]
+        id = "megaman-x.weapons.x2"
+        key = "not-donor"
+        """
+        try? seededToml.write(to: stateCheckURL, atomically: true, encoding: .utf8)
+        try? ModState.setSharedResources([
+            "megaman-x.source.x2": "/tmp/mmx2 (USA).sfc",
+            "megaman-x.source.x3": "/tmp/mmx3 (USA).sfc",
+        ], in: stateCheckURL)
+        try? ModState.setSharedResources(["megaman-x.source.x2": nil], in: stateCheckURL)
+        let afterModStateText = (try? String(contentsOf: stateCheckURL, encoding: .utf8)) ?? ""
+        let afterModStateMap = ModState.sharedResources(in: stateCheckURL)
+        check("ModState updates and clears [[shared_resource]] without clobbering [mods] or [[package]]",
+              afterModStateMap == ["megaman-x.source.x3": "/tmp/mmx3 (USA).sfc"]
+                  && afterModStateText.contains("# Keep this header")
+                  && afterModStateText.contains("enabled = [\"megaman-x.character.zero\", \"megaman-x.weapons.x2\"]")
+                  && afterModStateText.contains("key = \"not-donor\""),
+              afterModStateText)
+
+        // 2. Launch X1 profile with archived .zip X2 donor + plain .sfc X3 donor
+        let profile = Profile(name: "Donor Wiring Test", gameVersion: BuildRecipe.x1.version, game: .x1)
+        model.context.insert(profile)
+        model.selection = profile.uuid
+
+        let gameDir = profile.gameFolder
+        let modsDir = gameDir.appending(path: "mods/preloaded", directoryHint: .isDirectory)
+        try? fm.createDirectory(at: profile.savesFolder, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: modsDir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: profile.folder) }
+
+        let profileStateURL = ModState.file(in: gameDir)
+        let observedStateURL = gameDir.appending(path: "observed-state.toml")
+        let observedX2Marker = gameDir.appending(path: "x2-existed.txt")
+        try? """
+        [mods]
+        enabled = ["megaman-x.character.zero"]
+        """.write(to: profileStateURL, atomically: true, encoding: .utf8)
+
+        let execScript = """
+        #!/bin/sh
+        cp "\(profileStateURL.path)" "\(observedStateURL.path)"
+        x2_path=$(awk -F'"' '/megaman-x\\.source\\.x2/ {found=1; next} found && /^path =/ {print $2; exit}' "\(profileStateURL.path)")
+        if [ -n "$x2_path" ] && [ -f "$x2_path" ]; then
+          echo "ok" > "\(observedX2Marker.path)"
+        fi
+        exit 0
+        """
+        try? Data(execScript.utf8).write(to: profile.executable)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: profile.executable.path)
+
+        let x1Data = syntheticLoROM(title: "MEGAMAN X", country: 1, version: 1, fill: 0x11)
+        let x1Sfc = tempRoot.appending(path: "mmx.sfc")
+        try? x1Data.write(to: x1Sfc)
+        model.context.insert(RomSource(game: .x1, url: x1Sfc, kind: .file, sha256: ROMCheck.sha256(of: x1Data)))
+
+        let x2Data = syntheticLoROM(title: "MEGAMAN X2", country: 1, version: 0, fill: 0x22)
+        let x2Sfc = tempRoot.appending(path: "mmx2.sfc")
+        let x2Zip = tempRoot.appending(path: "mmx2.zip")
+        try? x2Data.write(to: x2Sfc)
+        _ = try? await Zip.pack(files: [x2Sfc], to: x2Zip)
+        model.context.insert(RomSource(game: .x2, url: x2Zip, kind: .zip, member: "mmx2.sfc", sha256: ROMCheck.sha256(of: x2Data)))
+
+        let x3Data = syntheticLoROM(title: "MEGAMAN X3", country: 1, version: 0, fill: 0x33)
+        let x3Sfc = tempRoot.appending(path: "mmx3.sfc")
+        try? x3Data.write(to: x3Sfc)
+        model.context.insert(RomSource(game: .x3, url: x3Sfc, kind: .file, sha256: ROMCheck.sha256(of: x3Data)))
+        try? model.context.save()
+
+        await model.play()
+        for _ in 0..<100 where model.isPlaying {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+
+        func normalizePath(_ path: String) -> String {
+            let std = URL(fileURLWithPath: path).standardizedFileURL.path
+            return std.hasPrefix("/private/tmp/") ? String(std.dropFirst("/private".count)) : std
+        }
+        let expectedX3Path = normalizePath(x3Sfc.path)
+        let observedDuringRun = ModState.sharedResources(in: observedStateURL)
+        let duringX2 = observedDuringRun["megaman-x.source.x2"] ?? ""
+        let duringX3 = normalizePath(observedDuringRun["megaman-x.source.x3"] ?? "")
+        let x2ExistedDuringRun = fm.fileExists(atPath: observedX2Marker.path)
+        let afterExit = ModState.sharedResources(in: profileStateURL)
+        let afterExitX3 = normalizePath(afterExit["megaman-x.source.x3"] ?? "")
+        let runROMLeftovers = (try? fm.contentsOfDirectory(atPath: DataFolder.runROM.path)) ?? []
+
+        check("X1 play wires archived X2 donor into TemporaryROM and plain X3 donor in place, then cleans up on exit",
+              x2ExistedDuringRun
+                  && GameLaunch.isPath(duringX2, inside: DataFolder.runROM)
+                  && duringX3 == expectedX3Path
+                  && afterExit["megaman-x.source.x2"] == nil
+                  && afterExitX3 == expectedX3Path
+                  && runROMLeftovers.isEmpty,
+              "x2Existed=\(x2ExistedDuringRun) duringX2=\(duringX2) duringX3=\(duringX3) expectedX3=\(expectedX3Path) after=\(afterExit) leftovers=\(runROMLeftovers.count)")
+
+        // 3. Startup leftover cleanup clears dangling RunROM path from state.toml and removes temp folder
+        if let crashedROM = try? TemporaryROM.write(x2Data, name: "mmx2.sfc", root: DataFolder.runROM) {
+            try? ModState.setSharedResources(["megaman-x.source.x2": crashedROM.url.path], in: profileStateURL)
+        } else {
+            check("created simulated crash TemporaryROM", false)
+        }
+
+        GameLaunch.removeLeftoverDonorState(in: DataFolder.profiles, temporaryRoot: DataFolder.runROM)
+        GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
+
+        let afterStartupCleanup = ModState.sharedResources(in: profileStateURL)
+        let afterStartupX3 = normalizePath(afterStartupCleanup["megaman-x.source.x3"] ?? "")
+        let runROMAfterStartup = (try? fm.contentsOfDirectory(atPath: DataFolder.runROM.path)) ?? []
+        check("startup cleanup deletes leftover RunROM folders and clears dangling donor paths in state.toml",
+              afterStartupCleanup["megaman-x.source.x2"] == nil
+                  && afterStartupX3 == expectedX3Path
+                  && runROMAfterStartup.isEmpty,
+              "after=\(afterStartupCleanup) expectedX3=\(expectedX3Path) leftovers=\(runROMAfterStartup.count)")
     }
 
     private static func checkROMVerificationAndCrossGameSlots(model: AppModel) async {
