@@ -4,6 +4,7 @@ import ArchiveKit
 import Foundation
 import LogKit
 import MMXLauncherPlusKit
+import ProcessKit
 import SwiftData
 
 extension SelfTest {
@@ -91,6 +92,102 @@ extension SelfTest {
 
             await checkROMVerificationAndCrossGameSlots(model: model)
             checkBuildTools()
+            checkBuildRecipeAndLinks()
+            await checkLiveX1Build()
+        }
+    }
+
+    private static func checkBuildRecipeAndLinks() {
+        let x1 = BuildRecipe.current(for: .x1)
+        check("BuildRecipe.current(for: .x1) pins MegaManXSNESRecomp d12988c9",
+              x1?.commit.hasPrefix("d12988c9") == true
+                  && x1?.snesrecompCommit.hasPrefix("af3c3453") == true
+                  && x1?.recompUICommit.hasPrefix("5faf8cdd") == true)
+        check("BuildRecipe.current(for: .x2/.x3) is nil in M1",
+              BuildRecipe.current(for: .x2) == nil && BuildRecipe.current(for: .x3) == nil)
+    }
+
+    private static func checkLiveX1Build() async {
+        let env = ProcessInfo.processInfo.environment
+        guard let romPath = env["MMX_X1_ROM_PATH"], !romPath.isEmpty else {
+            skip("live Mega Man X build: set MMX_X1_ROM_PATH and APP_SELFTEST_BUILD=1")
+            return
+        }
+
+        let verified: ROMCheck.VerifiedROM
+        do {
+            verified = try await ROMCheck.verify(url: URL(fileURLWithPath: romPath), expectedGame: .x1)
+            check("MMX_X1_ROM_PATH verifies as Mega Man X (USA) (Rev 1)", verified.game == .x1)
+        } catch {
+            check("MMX_X1_ROM_PATH verifies as Mega Man X (USA) (Rev 1)", false, "\(error)")
+            return
+        }
+
+        guard env["APP_SELFTEST_BUILD"] == "1" else {
+            skip("live Mega Man X build: set APP_SELFTEST_BUILD=1")
+            return
+        }
+
+        let fm = FileManager.default
+        let buildRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-build-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: buildRoot) }
+
+        do {
+            try fm.createDirectory(at: buildRoot, withIntermediateDirectories: true)
+            let toolsRoot = buildRoot.appending(path: "Tools", directoryHint: .isDirectory)
+            let startedAt = ContinuousClock.now
+            let tools = try await BuildTools.prepare(in: toolsRoot) { line in
+                print("[SelfTest/Tools] \(line)")
+            }
+            let builder = GameBuilder(recipe: .x1, buildRoot: buildRoot, tools: tools)
+            let built = try await builder.build(
+                rom: GameBuilder.ROMInput(url: verified.url, kind: verified.kind, member: verified.member),
+                progress: GameBuilder.Progress(
+                    step: { step in print("[SelfTest/Step] \(step)") },
+                    compiled: { done, total in
+                        if done == total || done % 50 == 0 {
+                            print("[SelfTest/Compile] \(done)/\(total)")
+                        }
+                    },
+                    line: { _ in }
+                )
+            )
+            let elapsed = ContinuousClock.now - startedAt
+
+            let execExists = fm.isExecutableFile(atPath: built.executable.path)
+            check("MegaManXSNESRecomp executable was built",
+                  execExists && built.executable.lastPathComponent == "MegaManXSNESRecomp",
+                  built.executable.path)
+
+            var archOK = false
+            do {
+                try GameBuilder.checkArchitecture(binary: built.executable)
+                archOK = true
+            } catch {
+                archOK = false
+            }
+            check("MegaManXSNESRecomp targets arm64", archOK)
+
+            let otool = try? Shell.runSync("/usr/bin/otool", ["-L", built.executable.path], options: Shell.Options(timeout: .seconds(20)))
+            let otoolText = otool?.text ?? ""
+            var linksOK = false
+            do {
+                try GameBuilder.checkLinks(binary: built.executable)
+                linksOK = true
+            } catch {
+                linksOK = false
+            }
+            check("MegaManXSNESRecomp has zero /opt/homebrew or /usr/local links", linksOK, otoolText)
+
+            let workLeftovers = (try? fm.contentsOfDirectory(atPath: buildRoot.appending(path: "Work").path)) ?? []
+            let romLeftovers = (try? fm.contentsOfDirectory(atPath: builder.temporaryROMRoot.path)) ?? []
+            check("build cleans up Work/ and RunROM/ after completion",
+                  workLeftovers.isEmpty && romLeftovers.isEmpty,
+                  "Work=\(workLeftovers.count) RunROM=\(romLeftovers.count)")
+
+            print("[SelfTest/LiveBuild] completed in \(elapsed)\n\(otoolText.trimmingCharacters(in: .whitespacesAndNewlines))")
+        } catch {
+            check("live Mega Man X build succeeded", false, "\(error)")
         }
     }
 

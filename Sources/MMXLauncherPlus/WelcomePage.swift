@@ -254,6 +254,15 @@ private struct VerifiedROMCard: View {
                 .controlSize(.regular)
 
                 Spacer(minLength: 0)
+
+                if game == .x1, BuildRecipe.current(for: game) != nil {
+                    Button("Build Mega Man X") {
+                        model.startInstall(for: game)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .disabled(model.installTask != nil || model.isCheckingROM)
+                }
             }
         }
         .padding(Space.lg)
@@ -277,14 +286,20 @@ private struct VerifiedROMCard: View {
     }
 
     private var nextStepTitle: String {
-        game.isPlayableInCurrentMilestone
+        if let profile = model.newestProfile(of: game) {
+            return String(localized: "Built \(profile.gameVersion)")
+        }
+        return game.isPlayableInCurrentMilestone
             ? String(localized: "Ready to build")
             : String(localized: "Ready for X1 mods — playable in M2")
     }
 
     private var nextStepSubtitle: String {
+        if model.newestProfile(of: game) != nil {
+            return String(localized: "Your built profile is ready in Profiles. You can build another copy anytime.")
+        }
         if game.isPlayableInCurrentMilestone {
-            return String(localized: "Your ROM stays where it is. Local snesrecomp build support will use this slot next.")
+            return String(localized: "Your ROM stays where it is. Click Build Mega Man X to compile the native Apple Silicon port.")
         }
         return String(localized: "Wired for Mega Man X mods as \(game.sharedResourceKey ?? "").")
     }

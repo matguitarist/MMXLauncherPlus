@@ -1,0 +1,139 @@
+import ArchiveKit
+import Foundation
+import Testing
+@testable import MMXLauncherPlusKit
+
+@Suite("GameBuilder")
+struct GameBuilderTests {
+    @Test("BuildRecipe.current returns pinned X1 recipe and nil for X2/X3 in M1")
+    func currentRecipes() throws {
+        let x1 = try #require(BuildRecipe.current(for: .x1))
+        #expect(x1.version == "2026.12.12.1")
+        #expect(x1.game == .x1)
+        #expect(x1.repoURL == "https://github.com/mstan/MegaManXSNESRecomp.git")
+        #expect(x1.commit == "d12988c97fea44dfca6293792679be0a9d87afbc")
+        #expect(x1.snesrecompCommit == "af3c34538dcd59c0c690fac1a7f97945c1d7915a")
+        #expect(x1.recompUICommit == "5faf8cddbc67d370453f8783d52b4cd438c08dd4")
+        #expect(x1.executable == "MegaManXSNESRecomp")
+
+        #expect(BuildRecipe.current(for: .x2) == nil)
+        #expect(BuildRecipe.current(for: .x3) == nil)
+    }
+
+    @Test("checkLinks accepts macOS system libraries and rejects /opt/homebrew and /usr/local")
+    func checkLinksValidation() throws {
+        let validOtool = """
+        /tmp/MegaManXSNESRecomp:
+        \t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+        \t/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa (compatibility version 1.0.0, current version 24.0.0)
+        \t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 367.2.0)
+        \t/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio (compatibility version 1.0.0, current version 1.0.0)
+        \t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1800.101.0)
+        \t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+        """
+        try GameBuilder.checkLinks(otoolOutput: validOtool)
+        #expect(GameBuilder.disallowedLinks(in: validOtool).isEmpty)
+
+        let homebrewOtool = """
+        /tmp/MegaManXSNESRecomp:
+        \t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+        \t/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib (compatibility version 1.0.0, current version 1.0.0)
+        """
+        #expect(throws: GameBuilder.Failure.disallowedLinks(["/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib"])) {
+            try GameBuilder.checkLinks(otoolOutput: homebrewOtool)
+        }
+
+        let usrLocalOtool = """
+        /tmp/MegaManXSNESRecomp:
+        \t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3330.0.0)
+        \t/usr/local/lib/libfoo.dylib (compatibility version 1.0.0, current version 1.0.0)
+        """
+        #expect(throws: GameBuilder.Failure.disallowedLinks(["/usr/local/lib/libfoo.dylib"])) {
+            try GameBuilder.checkLinks(otoolOutput: usrLocalOtool)
+        }
+    }
+
+    @Test("buildGameArguments passes isolated release flags, cache, and arm64 CMake defines")
+    func buildArgumentsConstruction() {
+        let sourceDir = URL(fileURLWithPath: "/tmp/mmx/Sources/x1-2026.12.12.1", isDirectory: true)
+        let romPath = URL(fileURLWithPath: "/tmp/mmx/RunROM/mmx.sfc")
+        let buildDir = URL(fileURLWithPath: "/tmp/mmx/Work/x1-build", isDirectory: true)
+        let cacheDir = URL(fileURLWithPath: "/tmp/mmx/Cache/snesrecomp", isDirectory: true)
+        let cmake = URL(fileURLWithPath: "/tmp/mmx/Tools/cmake-4.5.1/CMake.app/Contents/bin/cmake")
+
+        let args = GameBuilder.buildGameArguments(
+            sourceDir: sourceDir,
+            romPath: romPath,
+            buildDir: buildDir,
+            cacheDir: cacheDir,
+            cmake: cmake,
+            jobs: 8
+        )
+
+        #expect(args.first == sourceDir.appending(path: "snesrecomp/tools/build_game.py").path)
+        #expect(args.contains("--title"))
+        #expect(args.contains(sourceDir.path))
+        #expect(args.contains("--rom"))
+        #expect(args.contains(romPath.path))
+        #expect(args.contains("--build-dir"))
+        #expect(args.contains(buildDir.path))
+        #expect(args.contains("--cache"))
+        #expect(args.contains(cacheDir.path))
+        #expect(args.contains("--profile"))
+        #expect(args.contains("release"))
+        #expect(args.contains("--cmake"))
+        #expect(args.contains(cmake.path))
+        #expect(args.contains("--jobs"))
+        #expect(args.contains("8"))
+        #expect(args.contains("--define=-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local"))
+        #expect(args.contains("--define=-DCMAKE_OSX_ARCHITECTURES=arm64"))
+    }
+
+    @Test("parseNinjaProgress parses [done/total] lines")
+    func ninjaProgress() {
+        let parsed = GameBuilder.parseNinjaProgress("[184/312] Building C object foo.c.o")
+        #expect(parsed?.0 == 184)
+        #expect(parsed?.1 == 312)
+        #expect(GameBuilder.parseNinjaProgress("Configuring done") == nil)
+        #expect(GameBuilder.parseNinjaProgress("[0/0] invalid") == nil)
+    }
+
+    @Test("prepareROM passes plain files in place and cleans up unpacked zip ROMs on discard")
+    func temporaryROMCleanup() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "mmx-temprom-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+
+        let plainROM = root.appending(path: "mmx.sfc")
+        let bytes = Data("MEGAMAN X TEST ROM".utf8)
+        try bytes.write(to: plainROM)
+
+        let inPlace = try await GameBuilder.prepareROM(
+            GameBuilder.ROMInput(url: plainROM, kind: .file),
+            root: root.appending(path: "RunROM", directoryHint: .isDirectory)
+        )
+        #expect(inPlace.url == plainROM)
+        #expect(inPlace.folder == nil)
+        inPlace.discard()
+        #expect(fm.fileExists(atPath: plainROM.path))
+
+        let zipURL = root.appending(path: "mmx.zip")
+        _ = try await Zip.pack(files: [plainROM], to: zipURL)
+        let runROM = root.appending(path: "RunROM", directoryHint: .isDirectory)
+        let unpacked = try await GameBuilder.prepareROM(
+            GameBuilder.ROMInput(url: zipURL, kind: .zip, member: "mmx.sfc"),
+            root: runROM
+        )
+        #expect(unpacked.url != zipURL)
+        #expect(unpacked.folder != nil)
+        #expect(fm.fileExists(atPath: unpacked.url.path))
+        if let folder = unpacked.folder {
+            let perms = (try fm.attributesOfItem(atPath: folder.path)[.posixPermissions] as? NSNumber)?.intValue
+            #expect(perms == 0o700)
+            unpacked.discard()
+            #expect(!fm.fileExists(atPath: folder.path))
+        }
+        #expect(!fm.fileExists(atPath: unpacked.url.path))
+    }
+}

@@ -1,9 +1,11 @@
 import AppKit
 import AppShellUpdates
 import AppTestKit
+import LauncherKit
 import LogKit
 import LogKitUI
 import MMXLauncherPlusKit
+import ProcessKit
 import SwiftData
 import SwiftUI
 
@@ -111,6 +113,9 @@ final class AppModel {
     var showChooser = false
     var crossGameNotice: CrossGameNotice?
     var selection: UUID?
+    var install: InstallState?
+    var installTask: Task<Void, Never>?
+    var buildCancel: Shell.CancelFlag?
 
     init(container: ModelContainer) {
         self.container = container
@@ -220,6 +225,7 @@ final class AppModel {
     }
 
     func load() {
+        TemporaryROM.removeLeftovers(in: DataFolder.runROM)
         let profileCount = (try? context.fetchCount(FetchDescriptor<Profile>())) ?? 0
         log.post(.info, "Opened the database (\(profileCount) profiles)", source: "App")
     }

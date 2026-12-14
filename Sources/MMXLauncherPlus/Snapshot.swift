@@ -85,6 +85,50 @@ enum Snapshot {
                 }
             )
 
+            // S-004 Install progress state
+            await run.shoot(
+                "install",
+                in: "states",
+                settle: .seconds(0.8),
+                show: {
+                    model.sidebar = .x1
+                    var state = InstallState(game: .x1, version: BuildRecipe.x1.version)
+                    state.step = .compile
+                    state.compiled = 184
+                    state.compileTotal = 312
+                    state.logTail = [
+                        "[181/312] Building C object CMakeFiles/MegaManXSNESRecomp.dir/generated/bank80.c.o",
+                        "[182/312] Building C object CMakeFiles/MegaManXSNESRecomp.dir/generated/bank81.c.o",
+                        "[183/312] Building C object CMakeFiles/MegaManXSNESRecomp.dir/src/mmx_renderer_native.c.o",
+                        "[184/312] Building CXX object CMakeFiles/MegaManXSNESRecomp.dir/src/mmx_source_assets.cpp.o",
+                    ]
+                    model.install = state
+                },
+                hide: {
+                    model.install = nil
+                }
+            )
+
+            await run.shoot(
+                "install-error",
+                in: "states",
+                settle: .seconds(0.8),
+                show: {
+                    model.sidebar = .x1
+                    var state = InstallState(game: .x1, version: BuildRecipe.x1.version)
+                    state.step = .compile
+                    state.failure = GameBuilder.Failure.buildFailed(.compile, "").message
+                    state.logTail = [
+                        "snesrecomp/tools/build_game.py: compiling MegaManXSNESRecomp",
+                        "clang: error: linker command failed with exit code 1",
+                    ]
+                    model.install = state
+                },
+                hide: {
+                    model.install = nil
+                }
+            )
+
             if run.wants("settings") {
                 await run.shootSettings(
                     tabs: SettingsTab.allCases.map(\.rawValue),

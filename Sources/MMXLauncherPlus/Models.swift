@@ -195,6 +195,8 @@ extension BuildTools.BuildToolsError {
             return String(localized: "MMX Launcher Plus needs Rust and Cargo to build snesrecomp-analyze. Install Rust from rustup.rs, then try again.")
         case .pathContainsSpace:
             return String(localized: "The build tools folder’s path has a space in it, which CMake and Ninja can’t use.")
+        case .timedOut(let tool):
+            return String(localized: "Downloading \(tool) timed out. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow MMX Launcher Plus, then try again.")
         case .downloadFailed(let tool, _):
             return String(localized: "Downloading \(tool) failed. Check your connection and try again.")
         case .checksumMismatch(let tool):
@@ -230,6 +232,28 @@ nonisolated enum DataFolder {
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
     static var logs: URL { url.appending(path: "Logs", directoryHint: .isDirectory) }
     static var backupsRoot: URL { url.appending(path: "Backups", directoryHint: .isDirectory) }
+
+    /// Where local `snesrecomp` toolchains, caches, and temporary build trees live.
+    static var buildRoot: URL {
+        if Store.isOverridden {
+            return url.deletingLastPathComponent().appending(path: url.lastPathComponent + "-build", directoryHint: .isDirectory)
+        }
+        return BuildTools.root(
+            caches: URL.cachesDirectory.appending(path: "MMXLauncherPlus", directoryHint: .isDirectory),
+            temporary: FileManager.default.temporaryDirectory.appending(path: "MMXLauncherPlus", directoryHint: .isDirectory)
+        )
+    }
+
+    static var tools: URL { buildRoot.appending(path: "Tools", directoryHint: .isDirectory) }
+
+    /// Private mode-700 root for temporary unpacked `.zip`/`.7z` ROMs.
+    static var runROM: URL {
+        let folder = Store.isOverridden
+            ? url.appending(path: "RunROM", directoryHint: .isDirectory)
+            : URL.cachesDirectory.appending(path: "MMXLauncherPlus/RunROM", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        return folder
+    }
 }
 
 nonisolated enum Store {

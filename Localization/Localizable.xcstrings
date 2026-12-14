@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ Is Ready": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est prêt"
+          }
+        }
+      }
+    },
     "%@ ROM not yet added": {
       "localizations": {
         "fr": {
@@ -57,6 +67,16 @@
         }
       }
     },
+    "%@ cannot be built in this version yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne peut pas encore être compilé dans cette version."
+          }
+        }
+      }
+    },
     "%@ not built yet": {
       "localizations": {
         "fr": {
@@ -83,6 +103,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ vérifiée"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld fichiers"
           }
         }
       }
@@ -187,12 +227,42 @@
         }
       }
     },
+    "Build Mega Man X": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler Mega Man X"
+          }
+        }
+      }
+    },
     "Build Mega Man X from its page to create your first profile.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Compilez Mega Man X depuis sa page pour créer votre premier profil."
+          }
+        }
+      }
+    },
+    "Build Output": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortie de compilation"
+          }
+        }
+      }
+    },
+    "Building %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation de %@"
           }
         }
       }
@@ -213,6 +283,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CRC32 %@"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
@@ -257,6 +337,16 @@
         }
       }
     },
+    "Checking build tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification des outils de compilation"
+          }
+        }
+      }
+    },
     "Checking your ROM…": {
       "localizations": {
         "fr": {
@@ -287,6 +377,36 @@
         }
       }
     },
+    "Compiling": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation"
+          }
+        }
+      }
+    },
+    "Compiling (a few minutes)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation (quelques minutes)"
+          }
+        }
+      }
+    },
+    "Compiling the game failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation du jeu a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "fr": {
@@ -297,12 +417,32 @@
         }
       }
     },
+    "Couldn’t stage the built game files into the profile. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’installer les fichiers compilés dans le profil. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
     "Dismiss notice": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fermer l’avis"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
           }
         }
       }
@@ -347,6 +487,16 @@
         }
       }
     },
+    "Downloading %@ timed out. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow MMX Launcher Plus, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de %@ a expiré. Vérifiez votre connexion. Si un pare-feu comme LuLu ou Little Snitch vous le demande, autorisez MMX Launcher Plus, puis réessayez."
+          }
+        }
+      }
+    },
     "Drop your %@ donor ROM here, or choose it.": {
       "localizations": {
         "fr": {
@@ -363,6 +513,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déposez votre ROM de Mega Man X ici, ou choisissez-la."
+          }
+        }
+      }
+    },
+    "Expected an Apple Silicon (arm64) binary, got “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binaire Apple Silicon (arm64) attendu, reçu « %@ »."
           }
         }
       }
@@ -393,12 +553,42 @@
         }
       }
     },
+    "Failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec"
+          }
+        }
+      }
+    },
+    "Fetching pinned sources": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération des sources épinglées"
+          }
+        }
+      }
+    },
     "Focus": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Concentration"
+          }
+        }
+      }
+    },
+    "Free from Apple, about 1 GB, installed once.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit chez Apple, environ 1 Go, installé une seule fois."
           }
         }
       }
@@ -433,12 +623,52 @@
         }
       }
     },
+    "Generating C from your ROM": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Génération du C à partir de votre ROM"
+          }
+        }
+      }
+    },
+    "Generating C from your ROM failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La génération du C à partir de votre ROM a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "In progress": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
+          }
+        }
+      }
+    },
     "Inbox": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Boîte de réception"
+          }
+        }
+      }
+    },
+    "Install Command Line Tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer les outils de ligne de commande"
           }
         }
       }
@@ -639,6 +869,16 @@
         }
       }
     },
+    "Preparing the sources failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La préparation des sources a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
     "Preview of the accent color": {
       "localizations": {
         "fr": {
@@ -771,6 +1011,16 @@
         }
       }
     },
+    "Setting up profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuration du profil"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
@@ -807,12 +1057,52 @@
         }
       }
     },
+    "The build finished without producing %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation s’est terminée sans produire %@."
+          }
+        }
+      }
+    },
+    "The build folder’s path has a space in it, which CMake and Ninja can’t use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chemin du dossier de compilation contient une espace, ce que CMake et Ninja ne gèrent pas."
+          }
+        }
+      }
+    },
     "The build tools folder’s path has a space in it, which CMake and Ninja can’t use.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Le chemin du dossier des outils de compilation contient une espace, ce que CMake et Ninja ne gèrent pas."
+          }
+        }
+      }
+    },
+    "The built binary links against libraries outside macOS (Homebrew or /usr/local). Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le binaire compilé est lié à des bibliothèques hors de macOS (Homebrew ou /usr/local). Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "The checked-out commit for %@ didn’t match the pinned recipe.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le commit extrait pour %@ ne correspond pas à la recette épinglée."
           }
         }
       }
@@ -833,6 +1123,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La nouvelle langue prendra effet au redémarrage."
+          }
+        }
+      }
+    },
+    "The verified ROM file couldn’t be found. Choose it again, then retry.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier ROM vérifié est introuvable. Choisissez-le à nouveau, puis réessayez."
           }
         }
       }
@@ -941,12 +1241,52 @@
         }
       }
     },
+    "Try Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Unable to build the game: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de compiler le jeu : %@"
+          }
+        }
+      }
+    },
+    "Unable to fetch the pinned sources from GitHub. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de récupérer les sources épinglées sur GitHub. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
     "Unable to read this file. It may be damaged or inaccessible.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de lire ce fichier. Il est peut-être endommagé ou inaccessible."
+          }
+        }
+      }
+    },
+    "Unable to unpack the ROM from its archive. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’extraire la ROM de son archive. Afficher le journal donne les détails."
           }
         }
       }
@@ -1053,12 +1393,42 @@
         }
       }
     },
+    "Verifying arm64 binary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du binaire arm64"
+          }
+        }
+      }
+    },
+    "Verifying the built binary failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vérification du binaire compilé a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente"
           }
         }
       }
@@ -1109,12 +1479,32 @@
         }
       }
     },
+    "Your ROM stays where it is. Click Build Mega Man X to compile the native Apple Silicon port.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ROM reste à sa place. Cliquez sur Compiler Mega Man X pour compiler la version native Apple Silicon."
+          }
+        }
+      }
+    },
     "Your ROM stays where it is. Local snesrecomp build support will use this slot next.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre ROM reste sur place. La compilation locale snesrecomp utilisera cet emplacement à la prochaine étape."
+          }
+        }
+      }
+    },
+    "Your built profile is ready in Profiles. You can build another copy anytime.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre profil compilé est prêt dans Profils. Vous pouvez en compiler un autre à tout moment."
           }
         }
       }

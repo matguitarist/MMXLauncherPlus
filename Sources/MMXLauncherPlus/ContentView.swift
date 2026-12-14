@@ -30,9 +30,9 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         } detail: {
             switch model.sidebar ?? .x1 {
-            case .x1: WelcomePage(game: .x1)
-            case .x2: WelcomePage(game: .x2)
-            case .x3: WelcomePage(game: .x3)
+            case .x1: gameDetail(.x1)
+            case .x2: gameDetail(.x2)
+            case .x3: gameDetail(.x3)
             case .profiles: ProfilesPage()
             case .log: LogPage()
             }
@@ -43,6 +43,15 @@ struct ContentView: View {
             SeedData.addIfRequested(model: model)
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
+        }
+    }
+
+    @ViewBuilder
+    private func gameDetail(_ game: Game) -> some View {
+        if let install = model.install, install.game == game {
+            InstallPage(state: install)
+        } else {
+            WelcomePage(game: game)
         }
     }
 }

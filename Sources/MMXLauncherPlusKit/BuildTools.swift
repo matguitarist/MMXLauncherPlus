@@ -12,6 +12,11 @@ public enum BuildTools {
     /// Minimum macOS deployment target passed to CMake when building `snesrecomp` targets.
     public static let deploymentTarget = "14.0"
 
+    /// Returns `caches` unless its path contains a space (which CMake/Ninja reject), falling back to `temporary`.
+    public static func root(caches: URL, temporary: URL) -> URL {
+        caches.path.contains(" ") ? temporary : caches
+    }
+
     /// A pinned, SHA-256-verified build tool archive.
     public struct PinnedTool: Equatable, Sendable {
         public var name: String
@@ -110,6 +115,7 @@ public enum BuildTools {
         case missingCommandLineTools
         case missingCargo
         case pathContainsSpace(String)
+        case timedOut(tool: String)
         case downloadFailed(tool: String, details: String)
         case checksumMismatch(tool: String)
         case extractionFailed(tool: String, details: String)
@@ -351,6 +357,8 @@ public enum BuildTools {
             throw BuildToolsError.checksumMismatch(tool: tool.name)
         } catch is CancellationError {
             throw CancellationError()
+        } catch let error as URLError where error.code == .timedOut {
+            throw BuildToolsError.timedOut(tool: tool.name)
         } catch {
             throw BuildToolsError.downloadFailed(tool: tool.name, details: error.localizedDescription)
         }
