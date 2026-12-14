@@ -147,4 +147,37 @@ struct GameBuilderTests {
         }
         #expect(!fm.fileExists(atPath: unpacked.url.path))
     }
+
+    @Test("linkAnalyzerTargetDirectory links recompiler-rs/target to shared cache recompiler-target")
+    func analyzerTargetSymlink() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "mmx-target-link-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+
+        let sourceDir = root.appending(path: "Sources/x3-2026.12.13.1", directoryHint: .isDirectory)
+        let crateDir = sourceDir.appending(path: "snesrecomp/recompiler-rs", directoryHint: .isDirectory)
+        let cacheDir = root.appending(path: "Cache/snesrecomp", directoryHint: .isDirectory)
+        try fm.createDirectory(at: crateDir, withIntermediateDirectories: true)
+
+        try GameBuilder.linkAnalyzerTargetDirectory(sourceDir: sourceDir, cacheDir: cacheDir)
+
+        let expectedTarget = cacheDir.appending(path: "recompiler-target", directoryHint: .isDirectory)
+        let targetLink = crateDir.appending(path: "target", directoryHint: .isDirectory)
+        #expect(fm.fileExists(atPath: expectedTarget.path))
+        let dest = try fm.destinationOfSymbolicLink(atPath: targetLink.path)
+        #expect(dest == expectedTarget.path)
+
+        // Writing a binary via CARGO_TARGET_DIR makes it visible at CRATE/target/release/snesrecomp-analyze.
+        let releaseDir = expectedTarget.appending(path: "release", directoryHint: .isDirectory)
+        try fm.createDirectory(at: releaseDir, withIntermediateDirectories: true)
+        let binary = releaseDir.appending(path: "snesrecomp-analyze")
+        try Data("#!/bin/sh\n".utf8).write(to: binary)
+        let crateBinary = crateDir.appending(path: "target/release/snesrecomp-analyze")
+        #expect(fm.fileExists(atPath: crateBinary.path))
+
+        // Calling again is idempotent.
+        try GameBuilder.linkAnalyzerTargetDirectory(sourceDir: sourceDir, cacheDir: cacheDir)
+        #expect(try fm.destinationOfSymbolicLink(atPath: targetLink.path) == expectedTarget.path)
+    }
 }

@@ -173,6 +173,8 @@ public struct GameBuilder: Sendable {
             throw Failure.fetchFailed("Missing snesrecomp/tools/build_game.py in \(sourceDirectory.path)")
         }
 
+        try Self.linkAnalyzerTargetDirectory(sourceDir: sourceDirectory, cacheDir: cacheDirectory)
+
         let args = Self.buildGameArguments(
             sourceDir: sourceDirectory,
             romPath: tempROM.url,
@@ -241,6 +243,32 @@ public struct GameBuilder: Sendable {
     }
 
     // MARK: - Arguments & Parsing Helpers
+
+    /// Ensures `snesrecomp/recompiler-rs/target` points at `<cacheDir>/recompiler-target`.
+    ///
+    /// `snesrecomp/tools/build_game.py` sets `CARGO_TARGET_DIR=<cacheDir>/recompiler-target`,
+    /// but older pinned `snesrecomp` revisions (such as Mega Man X3's `635c5581`) still look
+    /// for the compiled `snesrecomp-analyze` binary at `recompiler-rs/target/release/`.
+    public static func linkAnalyzerTargetDirectory(sourceDir: URL, cacheDir: URL) throws {
+        let fm = FileManager.default
+        let crateDir = sourceDir.appending(path: "snesrecomp/recompiler-rs", directoryHint: .isDirectory)
+        guard fm.fileExists(atPath: crateDir.path) else { return }
+
+        let targetCache = cacheDir.appending(path: "recompiler-target", directoryHint: .isDirectory)
+        try fm.createDirectory(at: targetCache, withIntermediateDirectories: true)
+
+        let targetLink = crateDir.appending(path: "target", directoryHint: .isDirectory)
+        if let existingDest = try? fm.destinationOfSymbolicLink(atPath: targetLink.path) {
+            if existingDest == targetCache.path { return }
+            try fm.removeItem(at: targetLink)
+        } else if fm.fileExists(atPath: targetLink.path) {
+            // Leave an existing non-symlink directory alone unless it is empty.
+            let contents = (try? fm.contentsOfDirectory(atPath: targetLink.path)) ?? []
+            guard contents.isEmpty else { return }
+            try fm.removeItem(at: targetLink)
+        }
+        try fm.createSymbolicLink(atPath: targetLink.path, withDestinationPath: targetCache.path)
+    }
 
     /// Builds the CLI arguments passed to `snesrecomp/tools/build_game.py`.
     public static func buildGameArguments(
