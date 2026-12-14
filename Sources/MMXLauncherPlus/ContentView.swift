@@ -199,6 +199,11 @@ struct ProfileSummary: View {
                             : String(localized: "Rebuild this profile in place while keeping saves, config.ini, and mods")
                     )
 
+                    Button("Mods…", systemImage: "puzzlepiece.extension") {
+                        model.modsFor = profile
+                    }
+                    .help("Configure preloaded mods for this profile")
+
                     Button("Save Backups…", systemImage: "archivebox") {
                         model.backupsFor = profile
                     }
@@ -259,6 +264,9 @@ struct ProfileSummary: View {
         }
         .sheet(item: $model.logSheet) { item in
             GameLogSheet(log: item.log, profileName: item.profileName, parser: GameReport.parser)
+        }
+        .sheet(item: $model.modsFor) { profile in
+            ModsSheet(profile: profile)
         }
         .onChange(of: model.lastGameFailure) { _, failure in
             if failure != nil {

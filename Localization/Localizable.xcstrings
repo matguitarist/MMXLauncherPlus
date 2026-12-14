@@ -223,6 +223,26 @@
         }
       }
     },
+    "Accessibility": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibilité"
+          }
+        }
+      }
+    },
+    "Add %@ ROM": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la ROM %@"
+          }
+        }
+      }
+    },
     "Add Task": {
       "localizations": {
         "fr": {
@@ -493,6 +513,16 @@
         }
       }
     },
+    "Characters": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnages"
+          }
+        }
+      }
+    },
     "Check Now": {
       "localizations": {
         "fr": {
@@ -639,6 +669,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La compilation du jeu a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Configure preloaded mods for this profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer les mods préchargés pour ce profil"
           }
         }
       }
@@ -799,6 +839,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer…"
+          }
+        }
+      }
+    },
+    "Developer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Développeur"
           }
         }
       }
@@ -983,6 +1033,16 @@
         }
       }
     },
+    "Enhancements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Améliorations"
+          }
+        }
+      }
+    },
     "Exit stage": {
       "localizations": {
         "fr": {
@@ -1115,6 +1175,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assignation de manette"
+          }
+        }
+      }
+    },
+    "Gameplay": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouabilité"
           }
         }
       }
@@ -1491,12 +1561,42 @@
         }
       }
     },
+    "Modes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modes"
+          }
+        }
+      }
+    },
     "Mods & Contributors": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mods et contributeurs"
+          }
+        }
+      }
+    },
+    "Mods for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mods pour %@"
+          }
+        }
+      }
+    },
+    "Mods…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mods…"
           }
         }
       }
@@ -1971,6 +2071,16 @@
         }
       }
     },
+    "Requires verified ROM: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite la ROM vérifiée : %@"
+          }
+        }
+      }
+    },
     "Reset": {
       "localizations": {
         "fr": {
@@ -2189,6 +2299,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistré dans config.ini pour %@. Les modifications s’appliqueront au prochain lancement."
+          }
+        }
+      }
+    },
+    "Saved to mods/preloaded/state.toml. Changes apply next launch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré dans mods/preloaded/state.toml. Les modifications s’appliqueront au prochain lancement."
           }
         }
       }
@@ -2689,6 +2809,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Turbo"
+          }
+        }
+      }
+    },
+    "Turned off %@ because it conflicts with %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a été désactivé car il est incompatible avec %2$@."
           }
         }
       }

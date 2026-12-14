@@ -77,6 +77,18 @@ enum Snapshot {
                 await run.pause(.seconds(0.5))
             }
 
+            if run.wants("mods"), let profile = x1Profile {
+                model.sidebar = .x1
+                model.forceWelcome = false
+                model.modsFor = profile
+                await run.forEachAppearance { look in
+                    await run.pause(.seconds(1.0))
+                    await run.capture("mods", look, window: sheet())
+                }
+                model.modsFor = nil
+                await run.pause(.seconds(0.5))
+            }
+
             // S-005 Running state on Play page
             await run.shoot(
                 "play-running",

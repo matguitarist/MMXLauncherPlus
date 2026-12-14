@@ -189,6 +189,7 @@ final class AppModel {
     var duplicating = false
     var profileMessage: ProfileMessage?
     var backupsFor: Profile?
+    var modsFor: Profile?
     var backingUp = false
     var backupMessage: String?
     var backupError: String?

@@ -100,7 +100,7 @@ Depends: S-007
 Acceptance:
 - [unit] Mutually exclusive mods (`Add Zero` vs `X / Zero Co-op`) enforce exclusivity and surface missing donor ROM requirements clearly.
 - [snap] Mods sheet passes grid checks in light and dark mode in English and French.
-Status: todo
+Status: done
 
 ### S-013 Game Art, RetroAchievements, Data Folder Move, and App Icon
 As the player, I can show my own SNES media folder art per game, view softcore RetroAchievements progress for X1/X2/X3 via `AchievementsKit`, move the data folder to another disk via `FileKit`, and recognize the app by its Liquid Glass icon.
