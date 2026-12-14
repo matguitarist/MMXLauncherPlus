@@ -18,5 +18,15 @@ jobs:
         run: swift build -c release
       - name: Check scripts
         run: |
-          for f in tools/*.sh build.sh; do [ -f "$f" ] && zsh -n "$f"; done
-          for f in tools/*.py; do [ -f "$f" ] && python3 -m py_compile "$f"; done
+          for f in tools/*.sh build.sh; do
+            [ -f "$f" ] || continue
+            if head -n 1 "$f" | grep -q bash; then
+              bash -n "$f"
+            else
+              zsh -n "$f"
+            fi
+          done
+          for f in tools/*.py; do
+            [ -f "$f" ] || continue
+            python3 -m py_compile "$f"
+          done
