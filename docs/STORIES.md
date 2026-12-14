@@ -129,4 +129,4 @@ Screens: settings-updates
 Depends: S-001, S-013
 Acceptance:
 - [manual] `tools/release.sh 0.1.0 --check` passes with Sparkle key, Developer ID, and `ares-notary`.
-Status: todo
+Status: done

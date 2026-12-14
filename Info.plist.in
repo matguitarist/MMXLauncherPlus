@@ -15,7 +15,7 @@
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>SUFeedURL</key><string>https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/appcast.xml</string>
-<key>SUPublicEDKey</key><string></string>
+<key>SUPublicEDKey</key><string>DVZEOaXofVLKUKqqDgGMqfac2Ljw9/zd05Sb2/8hZ3w=</string>
 <key>SUEnableInstallerLauncherService</key><false/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
