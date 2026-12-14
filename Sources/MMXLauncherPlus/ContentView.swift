@@ -89,8 +89,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .x1: "play.fill"
-        case .x2, .x3: "opticaldisc"
+        case .x1, .x2, .x3: "play.fill"
         case .profiles: "square.stack"
         case .log: "doc.text.magnifyingglass"
         }

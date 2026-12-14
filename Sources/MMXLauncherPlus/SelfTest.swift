@@ -68,8 +68,8 @@ extension SelfTest {
 
             // Kit metadata & SaveLayout.mmx
             check("Game.allCases lists X1, X2, X3", Game.allCases == [.x1, .x2, .x3])
-            check("only X1 is playable in M1",
-                  Game.x1.isPlayableInCurrentMilestone && !Game.x2.isPlayableInCurrentMilestone && !Game.x3.isPlayableInCurrentMilestone)
+            check("all three trilogy games are playable",
+                  Game.allCases.allSatisfy(\.isPlayableInCurrentMilestone))
             check("donor shared resource keys match",
                   Game.x1.sharedResourceKey == nil && Game.x2.sharedResourceKey == "megaman-x.source.x2" && Game.x3.sharedResourceKey == "megaman-x.source.x3")
             check("SaveLayout.mmx keeps config.ini and mmx-password.srm",
@@ -164,12 +164,20 @@ extension SelfTest {
 
     private static func checkBuildRecipeAndLinks() {
         let x1 = BuildRecipe.current(for: .x1)
+        let x2 = BuildRecipe.current(for: .x2)
+        let x3 = BuildRecipe.current(for: .x3)
         check("BuildRecipe.current(for: .x1) pins MegaManXSNESRecomp d12988c9",
               x1?.commit.hasPrefix("d12988c9") == true
                   && x1?.snesrecompCommit.hasPrefix("af3c3453") == true
                   && x1?.recompUICommit.hasPrefix("5faf8cdd") == true)
-        check("BuildRecipe.current(for: .x2/.x3) is nil in M1",
-              BuildRecipe.current(for: .x2) == nil && BuildRecipe.current(for: .x3) == nil)
+        check("BuildRecipe.current(for: .x2) pins MegaManX2Recomp 2f284a39",
+              x2?.commit.hasPrefix("2f284a39") == true
+                  && x2?.snesrecompCommit.hasPrefix("72cecbd6") == true
+                  && x2?.executable == "MegaManX2SNESRecomp")
+        check("BuildRecipe.current(for: .x3) pins MegamanX3SNESRecomp fbe4ea82",
+              x3?.commit.hasPrefix("fbe4ea82") == true
+                  && x3?.snesrecompCommit.hasPrefix("635c5581") == true
+                  && x3?.executable == "MegaManX3SNESRecomp")
     }
 
     private static func checkLiveX1Build() async {

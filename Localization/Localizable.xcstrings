@@ -373,6 +373,16 @@
         }
       }
     },
+    "Build %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler %@"
+          }
+        }
+      }
+    },
     "Build Mega Man X": {
       "localizations": {
         "fr": {
@@ -899,6 +909,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le téléchargement de %@ a expiré. Vérifiez votre connexion. Si un pare-feu comme LuLu ou Little Snitch vous le demande, autorisez MMX Launcher Plus, puis réessayez."
+          }
+        }
+      }
+    },
+    "Drop your %@ ROM here, or choose it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez votre ROM de %@ ici, ou choisissez-la."
           }
         }
       }
@@ -1667,6 +1687,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouer à %@ sur ce Mac"
+          }
+        }
+      }
+    },
+    "Playable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouable"
+          }
+        }
+      }
+    },
+    "Playable & X1 Donor ROM": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouable et ROM donneuse pour X1"
           }
         }
       }
@@ -3073,6 +3113,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre ROM a changé depuis sa vérification. Choisissez-la à nouveau."
+          }
+        }
+      }
+    },
+    "Your ROM stays where it is. Click Build %@ to compile the native Apple Silicon port (also wired for X1 mods as %@).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ROM reste sur place. Cliquez sur Compiler %1$@ pour compiler le portage natif Apple Silicon (également reliée aux mods de X1 en tant que %2$@)."
+          }
+        }
+      }
+    },
+    "Your ROM stays where it is. Click Build %@ to compile the native Apple Silicon port.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ROM reste sur place. Cliquez sur Compiler %@ pour compiler le portage natif Apple Silicon."
           }
         }
       }

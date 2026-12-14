@@ -132,9 +132,10 @@ struct WelcomePage: View {
     }
 
     private var statusLabel: String {
-        game.isPlayableInCurrentMilestone
-            ? String(localized: "Playable in Milestone 1")
-            : String(localized: "Donor ROM Slot (Playable in M2)")
+        if game.sharedResourceKey != nil {
+            return String(localized: "Playable & X1 Donor ROM")
+        }
+        return String(localized: "Playable")
     }
 
     private func isChecking(_ state: WelcomeState) -> Bool {
@@ -153,9 +154,7 @@ struct WelcomePage: View {
     private func dropTitle(for state: WelcomeState) -> String {
         switch state {
         case .empty:
-            game == .x1
-                ? String(localized: "Drop your Mega Man X ROM here, or choose it.")
-                : String(localized: "Drop your \(game.displayName) donor ROM here, or choose it.")
+            String(localized: "Drop your \(game.displayName) ROM here, or choose it.")
         case .checking:
             String(localized: "Checking your ROM…")
         case .failed(let problem, _):
@@ -261,8 +260,8 @@ private struct VerifiedROMCard: View {
 
                 Spacer(minLength: 0)
 
-                if game == .x1, BuildRecipe.current(for: game) != nil {
-                    Button("Build Mega Man X") {
+                if BuildRecipe.current(for: game) != nil {
+                    Button(String(localized: "Build \(game.displayName)")) {
                         model.startInstall(for: game)
                     }
                     .buttonStyle(.borderedProminent)
@@ -305,7 +304,10 @@ private struct VerifiedROMCard: View {
             return String(localized: "Your built profile is ready in Profiles. You can build another copy anytime.")
         }
         if game.isPlayableInCurrentMilestone {
-            return String(localized: "Your ROM stays where it is. Click Build Mega Man X to compile the native Apple Silicon port.")
+            if let key = game.sharedResourceKey {
+                return String(localized: "Your ROM stays where it is. Click Build \(game.displayName) to compile the native Apple Silicon port (also wired for X1 mods as \(key)).")
+            }
+            return String(localized: "Your ROM stays where it is. Click Build \(game.displayName) to compile the native Apple Silicon port.")
         }
         return String(localized: "Wired for Mega Man X mods as \(game.sharedResourceKey ?? "").")
     }

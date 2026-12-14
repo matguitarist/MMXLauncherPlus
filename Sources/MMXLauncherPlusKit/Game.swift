@@ -113,9 +113,9 @@ public enum Game: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    /// True when the game can be built and played in Milestone 1 (X2 and X3 unlock in M2).
+    /// True when the game can be built and played in this version of the launcher.
     public var isPlayableInCurrentMilestone: Bool {
-        self == .x1
+        true
     }
 
     /// Shared donor ROM resource key used by X1 preloaded mods (`nil` for X1 itself).

@@ -24,7 +24,7 @@ struct GameTests {
         #expect(Game.x2.romFilename == "mmx2.sfc")
         #expect(Game.x2.mapping == .loromCx4)
         #expect(Game.x2.expectedSize == 1_572_864)
-        #expect(Game.x2.isPlayableInCurrentMilestone == false)
+        #expect(Game.x2.isPlayableInCurrentMilestone == true)
 
         #expect(Game.x3.displayName == "Mega Man X3")
         #expect(Game.x3.shortName == "X3")
@@ -33,7 +33,7 @@ struct GameTests {
         #expect(Game.x3.romFilename == "mmx3.sfc")
         #expect(Game.x3.mapping == .loromCx4)
         #expect(Game.x3.expectedSize == 2_097_152)
-        #expect(Game.x3.isPlayableInCurrentMilestone == false)
+        #expect(Game.x3.isPlayableInCurrentMilestone == true)
     }
 
     @Test("Expected SHA-256 hashes and CRC32 checksums match rom_identity.txt")

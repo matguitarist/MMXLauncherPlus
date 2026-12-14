@@ -5,7 +5,7 @@ import Testing
 
 @Suite("GameBuilder")
 struct GameBuilderTests {
-    @Test("BuildRecipe.current returns pinned X1 recipe and nil for X2/X3 in M1")
+    @Test("BuildRecipe.current returns pinned recipes for X1, X2, and X3")
     func currentRecipes() throws {
         let x1 = try #require(BuildRecipe.current(for: .x1))
         #expect(x1.version == "2026.12.12.1")
@@ -16,8 +16,19 @@ struct GameBuilderTests {
         #expect(x1.recompUICommit == "5faf8cddbc67d370453f8783d52b4cd438c08dd4")
         #expect(x1.executable == "MegaManXSNESRecomp")
 
-        #expect(BuildRecipe.current(for: .x2) == nil)
-        #expect(BuildRecipe.current(for: .x3) == nil)
+        let x2 = try #require(BuildRecipe.current(for: .x2))
+        #expect(x2.game == .x2)
+        #expect(x2.repoURL == "https://github.com/mstan/MegaManX2Recomp.git")
+        #expect(x2.commit == "2f284a391ed7b47144faf8c3b6ed38ab437ce520")
+        #expect(x2.snesrecompCommit == "72cecbd6fd27aeaed5e37686eeff3e81044f8e0f")
+        #expect(x2.executable == "MegaManX2SNESRecomp")
+
+        let x3 = try #require(BuildRecipe.current(for: .x3))
+        #expect(x3.game == .x3)
+        #expect(x3.repoURL == "https://github.com/mstan/MegamanX3SNESRecomp.git")
+        #expect(x3.commit == "fbe4ea823801ab8889d5b739aa4cfc24514e3f0b")
+        #expect(x3.snesrecompCommit == "635c5581204c82a959c193128c61ab6024c59338")
+        #expect(x3.executable == "MegaManX3SNESRecomp")
     }
 
     @Test("checkLinks accepts macOS system libraries and rejects /opt/homebrew and /usr/local")

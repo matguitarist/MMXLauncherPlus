@@ -53,11 +53,32 @@ public struct BuildRecipe: Codable, Equatable, Sendable {
         recompUICommit: "5faf8cddbc67d370453f8783d52b4cd438c08dd4"
     )
 
-    /// Returns the pinned build recipe for `game`, or `nil` when `game` is not yet buildable in M1.
+    /// Pinned Apple Silicon build recipe for *Mega Man X2* (`mstan/MegaManX2Recomp` v0.2.4, LoROM + Cx4).
+    public static let x2 = BuildRecipe(
+        version: "2026.12.13.1",
+        game: .x2,
+        repoURL: "https://github.com/mstan/MegaManX2Recomp.git",
+        commit: "2f284a391ed7b47144faf8c3b6ed38ab437ce520",
+        snesrecompCommit: "72cecbd6fd27aeaed5e37686eeff3e81044f8e0f",
+        recompUICommit: "5faf8cddbc67d370453f8783d52b4cd438c08dd4"
+    )
+
+    /// Pinned Apple Silicon build recipe for *Mega Man X3* (`mstan/MegamanX3SNESRecomp` v0.1.1, LoROM + Cx4).
+    public static let x3 = BuildRecipe(
+        version: "2026.12.13.1",
+        game: .x3,
+        repoURL: "https://github.com/mstan/MegamanX3SNESRecomp.git",
+        commit: "fbe4ea823801ab8889d5b739aa4cfc24514e3f0b",
+        snesrecompCommit: "635c5581204c82a959c193128c61ab6024c59338",
+        recompUICommit: "8e64092ddb793be4e8ae3777a733c57e7053af90"
+    )
+
+    /// Returns the pinned build recipe for `game`.
     public static func current(for game: Game) -> BuildRecipe? {
         switch game {
         case .x1: .x1
-        case .x2, .x3: nil
+        case .x2: .x2
+        case .x3: .x3
         }
     }
 }

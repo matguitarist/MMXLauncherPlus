@@ -82,7 +82,7 @@ Depends: S-004, S-005
 Acceptance:
 - [unit] `BuildRecipe` adds pinned `MegaManX2Recomp` recipe (`2f284a39`, LoROM + Cx4) sharing `<buildRoot>/Cache/snesrecomp`.
 - [live] Building from a real Mega Man X2 (USA) ROM produces a working arm64 `MegaManX2SNESRecomp` binary.
-Status: todo
+Status: done
 
 ### S-011 Build and play Mega Man X3 (`MegamanX3SNESRecomp`)
 As the player, I can build and play Mega Man X3 locally from my verified `mmx3.sfc` ROM using the same `snesrecomp` pipeline and shared cache, with isolated profiles and saves.
@@ -91,7 +91,7 @@ Depends: S-004, S-005
 Acceptance:
 - [unit] `BuildRecipe` adds pinned `MegamanX3SNESRecomp` recipe (`fbe4ea82`, LoROM + Cx4) sharing `<buildRoot>/Cache/snesrecomp`.
 - [live] Building from a real Mega Man X3 (USA) ROM produces a working arm64 `MegaManX3SNESRecomp` binary.
-Status: todo
+Status: done
 
 ### S-012 Native Mods sheet for X1/X2/X3 preloaded mods
 As the player, I can toggle preloaded mods (Playable Zero + style, Co-op, Learner Mode, X2/X3 Weapons, X2/X3 Armor, Widescreen, Boss Rush, Damage Multipliers, MSU-1) right from the Mac launcher without opening the in-game ImGui menu.
