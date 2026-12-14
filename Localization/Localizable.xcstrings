@@ -143,6 +143,16 @@
         }
       }
     },
+    "%lld samples": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld échantillons"
+          }
+        }
+      }
+    },
     ".sfc, .smc, or a .zip or .7z holding one": {
       "localizations": {
         "fr": {
@@ -159,6 +169,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 restante"
+          }
+        }
+      }
+    },
+    "32040 Hz (Native SNES)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "32040 Hz (SNES d’origine)"
           }
         }
       }
@@ -233,12 +253,42 @@
         }
       }
     },
+    "Audio": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        }
+      }
+    },
+    "Auto-save": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde automatique"
+          }
+        }
+      }
+    },
     "Automatic Updates": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mises à jour automatiques"
+          }
+        }
+      }
+    },
+    "Back (View)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour (Affichage)"
           }
         }
       }
@@ -293,12 +343,52 @@
         }
       }
     },
+    "Boot straight into the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer directement dans le jeu"
+          }
+        }
+      }
+    },
+    "Bottom Button": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton du bas"
+          }
+        }
+      }
+    },
+    "Buffer size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoire tampon"
+          }
+        }
+      }
+    },
     "Build Mega Man X": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Compiler Mega Man X"
+          }
+        }
+      }
+    },
+    "Build Mega Man X from its page to configure per-profile Display, Sound, and Controls settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilez Mega Man X depuis sa page pour configurer les réglages d’affichage, de son et de commandes par profil."
           }
         }
       }
@@ -379,6 +469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changer de ROM…"
+          }
+        }
+      }
+    },
+    "Channels": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux"
           }
         }
       }
@@ -483,6 +583,26 @@
         }
       }
     },
+    "Clear Shortcut": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer le raccourci"
+          }
+        }
+      }
+    },
+    "Click a shortcut, then press a key combination. Press Escape to cancel.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur un raccourci, puis appuyez sur une combinaison de touches. Appuyez sur Échap pour annuler."
+          }
+        }
+      }
+    },
     "Compiling": {
       "localizations": {
         "fr": {
@@ -513,12 +633,72 @@
         }
       }
     },
+    "Configure the 12 SNES buttons for Player 1 and Player 2 gamepads.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurez les 12 boutons SNES pour les manettes des joueurs 1 et 2."
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectée"
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Controller": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manette"
+          }
+        }
+      }
+    },
+    "Controller button for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton de manette pour %@"
+          }
+        }
+      }
+    },
+    "Controllers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manettes"
+          }
+        }
+      }
+    },
+    "Controls": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes"
           }
         }
       }
@@ -543,6 +723,66 @@
         }
       }
     },
+    "D-pad Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croix bas"
+          }
+        }
+      }
+    },
+    "D-pad Left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croix gauche"
+          }
+        }
+      }
+    },
+    "D-pad Right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croix droite"
+          }
+        }
+      }
+    },
+    "D-pad Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croix haut"
+          }
+        }
+      }
+    },
+    "Dash": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dash"
+          }
+        }
+      }
+    },
+    "Deadzone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone morte"
+          }
+        }
+      }
+    },
     "Delete…": {
       "localizations": {
         "fr": {
@@ -553,12 +793,42 @@
         }
       }
     },
+    "Disable frame delay": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver le délai d’image"
+          }
+        }
+      }
+    },
     "Dismiss notice": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fermer l’avis"
+          }
+        }
+      }
+    },
+    "Display": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage"
+          }
+        }
+      }
+    },
+    "Display aspect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format d’image"
           }
         }
       }
@@ -599,6 +869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Emplacement donneur (M2)"
+          }
+        }
+      }
+    },
+    "Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bas"
           }
         }
       }
@@ -649,6 +929,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dupliquer"
+          }
+        }
+      }
+    },
+    "Enable Player 1 gamepad": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer la manette du joueur 1"
+          }
+        }
+      }
+    },
+    "Enable Player 2 gamepad": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer la manette du joueur 2"
+          }
+        }
+      }
+    },
+    "Enable audio": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer l’audio"
+          }
+        }
+      }
+    },
+    "Exit stage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter le niveau"
           }
         }
       }
@@ -739,6 +1059,16 @@
         }
       }
     },
+    "Fullscreen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plein écran"
+          }
+        }
+      }
+    },
     "Game": {
       "localizations": {
         "fr": {
@@ -755,6 +1085,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Journal du jeu…"
+          }
+        }
+      }
+    },
+    "Gamepad Mapping": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assignation de manette"
           }
         }
       }
@@ -795,6 +1135,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "La génération du C à partir de votre ROM a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
+          }
+        }
+      }
+    },
+    "Ignore aspect ratio": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer les proportions"
           }
         }
       }
@@ -859,6 +1219,16 @@
         }
       }
     },
+    "Jump": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauter"
+          }
+        }
+      }
+    },
     "Keep Current ROM": {
       "localizations": {
         "fr": {
@@ -875,6 +1245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer à jouer"
+          }
+        }
+      }
+    },
+    "Keyboard Hotkeys": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourcis clavier"
           }
         }
       }
@@ -901,6 +1281,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joué %1$@ · %2$@ au total"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gauche"
+          }
+        }
+      }
+    },
+    "Left Button": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton de gauche"
+          }
+        }
+      }
+    },
+    "Left Shoulder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton L"
+          }
+        }
+      }
+    },
+    "Left Stick Press": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic du stick gauche"
+          }
+        }
+      }
+    },
+    "Left Trigger": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gâchette gauche"
+          }
+        }
+      }
+    },
+    "Linear filtering": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrage linéaire"
           }
         }
       }
@@ -1041,6 +1481,16 @@
         }
       }
     },
+    "Mono": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono"
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "fr": {
@@ -1057,6 +1507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jamais joué"
+          }
+        }
+      }
+    },
+    "New PPU renderer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau moteur de rendu PPU"
           }
         }
       }
@@ -1081,6 +1541,26 @@
         }
       }
     },
+    "No Built Profiles Yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun profil compilé"
+          }
+        }
+      }
+    },
+    "None connected": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune connectée"
+          }
+        }
+      }
+    },
     "Not built yet": {
       "localizations": {
         "fr": {
@@ -1091,12 +1571,82 @@
         }
       }
     },
+    "Not set": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non défini"
+          }
+        }
+      }
+    },
     "Open %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir %@"
+          }
+        }
+      }
+    },
+    "Open in-game menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le menu en jeu"
+          }
+        }
+      }
+    },
+    "Other (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre (%@)"
+          }
+        }
+      }
+    },
+    "Output method": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode de sortie"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "Performance overlay": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superposition de performances"
+          }
+        }
+      }
+    },
+    "Picture": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
           }
         }
       }
@@ -1131,6 +1681,36 @@
         }
       }
     },
+    "Player": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joueur"
+          }
+        }
+      }
+    },
+    "Player 1": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joueur 1"
+          }
+        }
+      }
+    },
+    "Player 2": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joueur 2"
+          }
+        }
+      }
+    },
     "Playing for %@": {
       "localizations": {
         "fr": {
@@ -1157,6 +1737,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "La préparation des sources a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Press Ctrl+L or Select+L3 mid-game to reopen the in-game menu.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur Ctrl+L ou Select+L3 en jeu pour rouvrir le menu intégré."
+          }
+        }
+      }
+    },
+    "Press a shortcut…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur un raccourci…"
           }
         }
       }
@@ -1197,6 +1797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La progression depuis votre dernière sauvegarde par mot de passe ou état de sauvegarde est perdue."
+          }
+        }
+      }
+    },
+    "Quit the game to change these settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez le jeu pour modifier ces réglages."
           }
         }
       }
@@ -1291,6 +1901,16 @@
         }
       }
     },
+    "Remove sprite limits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la limite de sprites"
+          }
+        }
+      }
+    },
     "Rename…": {
       "localizations": {
         "fr": {
@@ -1311,12 +1931,42 @@
         }
       }
     },
+    "Reset": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser"
+          }
+        }
+      }
+    },
+    "Reset Defaults": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les réglages par défaut"
+          }
+        }
+      }
+    },
     "Restart Now": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Redémarrer maintenant"
+          }
+        }
+      }
+    },
+    "Restore Default": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir la valeur par défaut"
           }
         }
       }
@@ -1341,12 +1991,92 @@
         }
       }
     },
+    "Rewind": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rembobiner"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droite"
+          }
+        }
+      }
+    },
+    "Right Button": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton de droite"
+          }
+        }
+      }
+    },
+    "Right Shoulder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton R"
+          }
+        }
+      }
+    },
+    "Right Stick Press": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic du stick droit"
+          }
+        }
+      }
+    },
+    "Right Trigger": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gâchette droite"
+          }
+        }
+      }
+    },
+    "SDL Software": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDL (logiciel)"
+          }
+        }
+      }
+    },
     "SHA-256 %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "SHA-256 %@"
+          }
+        }
+      }
+    },
+    "Sample rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence d’échantillonnage"
           }
         }
       }
@@ -1367,6 +2097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer les journaux, config.ini et les diagnostics de plantage dans un zip, sans votre ROM"
+          }
+        }
+      }
+    },
+    "Save state menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu des sauvegardes rapides"
           }
         }
       }
@@ -1403,12 +2143,52 @@
         }
       }
     },
+    "Saved to config.ini for %@. Changes apply the next time you play.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré dans config.ini pour %@. Les modifications s’appliqueront au prochain lancement."
+          }
+        }
+      }
+    },
+    "Select": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select"
+          }
+        }
+      }
+    },
     "Setting up profile": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Configuration du profil"
+          }
+        }
+      }
+    },
+    "Shoot": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirer"
+          }
+        }
+      }
+    },
+    "Shortcut for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourci pour %@"
           }
         }
       }
@@ -1433,12 +2213,62 @@
         }
       }
     },
+    "Sound": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son"
+          }
+        }
+      }
+    },
+    "Special": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spécial"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "Start %@ (⌘R)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Lancer %@ (⌘R)"
+          }
+        }
+      }
+    },
+    "Start (Menu)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start (Menu)"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage"
           }
         }
       }
@@ -1455,6 +2285,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recompilations statiques par %1$@ sur %2$@/snesrecomp. Saber Zero par %3$@ ; merci aux contributeurs de %4$@."
+          }
+        }
+      }
+    },
+    "Stereo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stéréo"
           }
         }
       }
@@ -1773,12 +2613,42 @@
         }
       }
     },
+    "Toggle widescreen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basculer l’écran large"
+          }
+        }
+      }
+    },
+    "Top Button": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton du haut"
+          }
+        }
+      }
+    },
     "Try Again": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Turbo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
           }
         }
       }
@@ -1859,12 +2729,42 @@
         }
       }
     },
+    "Unable to save the controls: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer les commandes : %@"
+          }
+        }
+      }
+    },
+    "Unable to save the display settings: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer les réglages d’affichage : %@"
+          }
+        }
+      }
+    },
     "Unable to save the report. There may not be enough space on the disk.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d’enregistrer le rapport. Il n’y a peut-être pas assez d’espace disque."
+          }
+        }
+      }
+    },
+    "Unable to save the sound settings: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer les réglages du son : %@"
           }
         }
       }
@@ -1905,6 +2805,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’extraction de %@ a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haut"
           }
         }
       }
@@ -2041,6 +2951,26 @@
         }
       }
     },
+    "Weapon +": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arme +"
+          }
+        }
+      }
+    },
+    "Weapon −": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arme −"
+          }
+        }
+      }
+    },
     "What MMX Launcher Plus does is written here: ROM checks, builds, and each time a game starts or stops.": {
       "localizations": {
         "fr": {
@@ -2073,6 +3003,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveautés dans %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Widescreen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran large"
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre"
+          }
+        }
+      }
+    },
+    "Window & Startup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre et démarrage"
+          }
+        }
+      }
+    },
+    "Window scale": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échelle de la fenêtre"
           }
         }
       }

@@ -61,7 +61,7 @@ Acceptance:
 - [unit] `GameSettings` reads and writes `MegaManXSNESRecomp`'s `config.ini` (`[General]`, `[Graphics]`, `[Sound]`, `[KeyMap]`, `[GamepadMap]`) without losing unknown keys or comments.
 - [unit] Toggle for `SkipLauncher` lets the player boot straight into X1 or open the built-in `recomp-ui` menu.
 - [snap] Settings › Display, Sound, and Controls tabs pass grid checks in light and dark mode.
-Status: todo
+Status: done
 
 ### S-007 Wire verified X2 and X3 donor ROMs into X1 mods
 As the player, when I have verified my Mega Man X2 and/or Mega Man X3 ROMs in the launcher, they are automatically wired as `megaman-x.source.x2` and `megaman-x.source.x3` shared resources for X1's Zero, Saber Zero, Co-op, X2/X3 Weapons, and X2/X3 Armor mods (unpacked temporarily if archived, cleaned on exit).

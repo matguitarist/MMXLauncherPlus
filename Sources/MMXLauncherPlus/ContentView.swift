@@ -463,7 +463,11 @@ enum SeedData {
         }
         let config = game.appending(path: "config.ini")
         if !fm.fileExists(atPath: config.path) {
-            try? Data("[General]\nSkipLauncher = 1\n".utf8).write(to: config)
+            var seeded = GameSettings()
+            seeded.skipLauncher = true
+            seeded.widescreen = true
+            seeded.displayAspect = .sixteenNine
+            try? seeded.save(to: config)
         }
         let srm = profile.passwordSaveFile
         if !fm.fileExists(atPath: srm.path) {

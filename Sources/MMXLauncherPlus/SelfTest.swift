@@ -93,9 +93,71 @@ extension SelfTest {
             await checkROMVerificationAndCrossGameSlots(model: model)
             checkBuildTools()
             checkBuildRecipeAndLinks()
+            checkGameSettingsRoundTrip()
             await checkProfilesLaunchReportAndBackups(model: model)
             await checkLiveX1Build()
         }
+    }
+
+    private static func checkGameSettingsRoundTrip() {
+        let fm = FileManager.default
+        let tempDir = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-settings-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tempDir) }
+
+        let configURL = GameSettings.file(in: tempDir)
+        let seeded = """
+        # Keep this header comment
+        [General]
+        SkipLauncher = 0
+        UnknownGeneral = preserved
+
+        [Graphics]
+        ; Graphics comment
+        WindowScale = 3
+        OutputMethod = OpenGL
+        DisplayAspect = 16:9
+        Widescreen = 1
+
+        [CustomExtra]
+        Flag = yes
+        """
+        try? seeded.write(to: configURL, atomically: true, encoding: .utf8)
+
+        var settings = GameSettings.load(from: configURL)
+        settings.skipLauncher = true
+        settings.windowScale = 4
+        settings.linearFiltering = true
+        settings.noSpriteLimits = true
+        settings.audioFreq = .snes32040
+        settings.audioChannels = .mono
+        settings.audioSamples = .s1024
+        settings.keyMap[.openLauncher] = "Ctrl+Shift+L"
+        settings.enableGamepad2 = false
+        settings.gamepadDeadzone = 7500
+        settings.controlsP1[.b] = "X"
+        settings.controlsP2[.a] = "R2"
+        do {
+            try settings.save(to: configURL)
+        } catch {
+            check("GameSettings saves config.ini in /tmp", false, "\(error)")
+            return
+        }
+
+        let text = (try? String(contentsOf: configURL, encoding: .utf8)) ?? ""
+        let reloaded = GameSettings.load(from: configURL)
+        check("GameSettings round-trip preserves comments, unknown keys, and updates all sections",
+              reloaded == settings
+                  && text.contains("# Keep this header comment")
+                  && text.contains("; Graphics comment")
+                  && text.contains("UnknownGeneral = preserved")
+                  && text.contains("[CustomExtra]")
+                  && text.contains("Flag = yes")
+                  && reloaded.skipLauncher
+                  && reloaded.audioFreq == .snes32040
+                  && reloaded.controlsP1[.b] == "X"
+                  && reloaded.controlsP2[.a] == "R2",
+              text)
     }
 
     private static func checkBuildRecipeAndLinks() {

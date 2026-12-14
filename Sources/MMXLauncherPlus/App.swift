@@ -122,6 +122,7 @@ struct MMXLauncherPlusApp: App {
             SettingsView()
                 .environment(model)
                 .themed()
+                .modelContainer(model.container)
         }
         .windowResizability(.contentSize)
     }
