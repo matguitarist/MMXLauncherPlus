@@ -1,4 +1,5 @@
 import AppTestKit
+import FileKit
 import Foundation
 import LogKit
 import MMXLauncherPlusKit
@@ -232,6 +233,30 @@ nonisolated enum DataFolder {
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
     static var logs: URL { url.appending(path: "Logs", directoryHint: .isDirectory) }
     static var backupsRoot: URL { url.appending(path: "Backups", directoryHint: .isDirectory) }
+
+    static var isMissing: Bool {
+        guard let chosen else { return false }
+        return !FileManager.default.fileExists(atPath: chosen.path)
+    }
+
+    static func setLocation(_ url: URL) {
+        if Store.isOverridden {
+            testLocation = url
+        } else if url.standardizedFileURL == defaultURL.standardizedFileURL {
+            UserDefaults.standard.removeObject(forKey: defaultsKey)
+        } else {
+            UserDefaults.standard.set(url.path, forKey: defaultsKey)
+        }
+    }
+
+    static func keeping(for source: URL) -> Set<String> {
+        FolderMove.databaseFiles(store: Store.url, in: source)
+    }
+
+    static func size() -> Int64 {
+        let folder = url
+        return FolderMove.size(of: folder, excluding: keeping(for: folder))
+    }
 
     /// Where local `snesrecomp` toolchains, caches, and temporary build trees live.
     static var buildRoot: URL {

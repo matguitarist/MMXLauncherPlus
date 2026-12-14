@@ -1,6 +1,8 @@
+import AchievementsKitUI
 import AppKit
 import AppShellUpdates
 import AppTestKit
+import FileKit
 import LauncherKit
 import LogKit
 import LogKitUI
@@ -184,6 +186,30 @@ final class AppModel {
     var installTask: Task<Void, Never>?
     var buildCancel: Shell.CancelFlag?
 
+    var dataMove: (done: Int64, total: Int64)?
+    var dataMoveError: String?
+    var dataFolderMoves = 0
+
+    var showsArt: Bool = UserDefaults.standard.object(forKey: AppModel.showsArtKey) as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(showsArt, forKey: Self.showsArtKey)
+            refreshArt()
+        }
+    }
+    var artFolder: URL? = UserDefaults.standard.string(forKey: AppModel.artFolderKey).map { URL(fileURLWithPath: $0, isDirectory: true) } {
+        didSet {
+            if let artFolder {
+                UserDefaults.standard.set(artFolder.path, forKey: Self.artFolderKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Self.artFolderKey)
+            }
+            refreshArt()
+        }
+    }
+    var gameArt: [Game: GameArt] = [:]
+
+    let achievements: AchievementsLibrary<Game> = .mmx()
+
     var renameTarget: Profile?
     var deleteTarget: Profile?
     var duplicating = false
@@ -312,7 +338,38 @@ final class AppModel {
     func load() {
         GameLaunch.removeLeftoverDonorState(in: DataFolder.profiles, temporaryRoot: DataFolder.runROM)
         GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
+        refreshArt()
+        if !Store.isOverridden {
+            Task { await achievements.store.checkSignIn() }
+        }
         let profileCount = (try? context.fetchCount(FetchDescriptor<Profile>())) ?? 0
         log.post(.info, "Opened the database (\(profileCount) profiles)", source: "App")
+    }
+
+    func moveDataFolder(into parent: URL) async {
+        guard !isPlaying, install == nil, dataMove == nil else { return }
+        dataMoveError = nil
+        dataMove = (0, 0)
+        let source = DataFolder.url
+        let keeping = DataFolder.keeping(for: source)
+        let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, FolderMove.Failure> in
+            let scoped = parent.startAccessingSecurityScopedResource()
+            defer { if scoped { parent.stopAccessingSecurityScopedResource() } }
+            return Result { () throws(FolderMove.Failure) in
+                try FolderMove.move(source, into: parent, keeping: keeping) { done, total in
+                    Task { @MainActor in self.dataMove = (done, total) }
+                }
+            }
+        }.value
+        switch result {
+        case .success(let moved):
+            log.post(.info, "Moved the data folder from \(source.path) to \(moved.path)", source: "Data")
+            DataFolder.setLocation(moved)
+            dataFolderMoves += 1
+        case .failure(let failure):
+            log.post(.error, "Failed to move data folder: \(failure)", source: "Data")
+            dataMoveError = String(localized: "Couldn’t move the data folder: \(failure.localizedDescription)")
+        }
+        dataMove = nil
     }
 }

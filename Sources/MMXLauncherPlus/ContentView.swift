@@ -1,3 +1,4 @@
+import AchievementsKitUI
 import AppKit
 import AppShellUpdates
 import AppTestKit
@@ -149,12 +150,19 @@ struct ProfileSummary: View {
             && BuildRecipe.current(for: profile.game) != nil
             && model.rom(for: profile.game) != nil
         let hasLog = model.latestGameLog(for: profile) != nil || model.lastGameFailure?.profile == profile.uuid
+        let art = model.showsArt ? (model.gameArt[profile.game] ?? GameArt()) : GameArt()
 
         VStack(spacing: Space.xxl) {
             VStack(spacing: Space.sm) {
-                Text(profile.name)
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
+                if let logo = art.logo {
+                    ArtImage(url: logo, maxPixels: 640)
+                        .frame(maxWidth: 320, maxHeight: 112)
+                        .accessibilityLabel(profile.name)
+                } else {
+                    Text(profile.name)
+                        .font(.largeTitle.bold())
+                        .accessibilityAddTraits(.isHeader)
+                }
 
                 Text("\(profile.game.executableName) · \(profile.gameVersion)")
                     .foregroundStyle(.secondary)
@@ -188,73 +196,17 @@ struct ProfileSummary: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
-                HStack(spacing: Space.md) {
-                    Button("Rebuild", systemImage: "arrow.triangle.2.circlepath") {
-                        model.startInstall(for: profile.game, rebuilding: profile)
-                    }
-                    .disabled(!canRebuild)
-                    .help(
-                        model.rom(for: profile.game) == nil
-                            ? String(localized: "Choose a verified ROM first")
-                            : String(localized: "Rebuild this profile in place while keeping saves, config.ini, and mods")
-                    )
-
-                    Button("Mods…", systemImage: "puzzlepiece.extension") {
-                        model.modsFor = profile
-                    }
-                    .help("Configure preloaded mods for this profile")
-
-                    Button("Save Backups…", systemImage: "archivebox") {
-                        model.backupsFor = profile
-                    }
-                    .help("Back up or restore mmx-password.srm and save states (⇧⌘B)")
-
-                    Button("Game Log…", systemImage: "doc.text") {
-                        model.showGameLog(for: profile)
-                    }
-                    .disabled(!hasLog)
-                    .help("Inspect the game’s stdout/stderr log from the last run")
-                }
-
-                if profile.game == .x1 {
-                    DonorROMStatusBar(
-                        x2ROM: model.rom(for: .x2),
-                        x3ROM: model.rom(for: .x3),
-                        centered: true
-                    ) { target in
-                        model.sidebar = SidebarItem(target)
-                    }
-                }
-
-                if let failure = model.lastGameFailure, failure.profile == profile.uuid, !model.isPlaying {
-                    FailureBanner(failure: failure, profile: profile)
-                }
-
-                if let failure = model.playFailure, !model.isPlaying {
-                    Label(failure.message, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .multilineTextAlignment(.center)
-                    if failure.needsROM {
-                        Button("Choose…") {
-                            model.forceWelcome = true
-                            model.showChooser = true
-                        }
-                    }
-                }
-
-                HStack(spacing: Space.lg) {
-                    Button("Show in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([profile.gameFolder])
-                    }
-                    Button("ROM Setup") {
-                        model.forceWelcome = true
-                    }
-                }
-                .buttonStyle(.borderless)
+                profileActions(canRebuild: canRebuild, hasLog: hasLog)
+                profileExtras(art: art)
             }
         }
         .padding(Space.section)
         .modifier(ScrollsWhenTall())
+        .background {
+            if let backdrop = art.backdrop {
+                ArtBackdrop(url: backdrop)
+            }
+        }
         .navigationTitle(profile.game.displayName)
         .confirmationDialog("Stop the game?", isPresented: $model.confirmStop) {
             Button("Stop", role: .destructive) { model.stopGame() }
@@ -278,6 +230,88 @@ struct ProfileSummary: View {
                 AccessibilityNotification.Announcement(failure.message).post()
             }
         }
+    }
+
+    @ViewBuilder
+    private func profileActions(canRebuild: Bool, hasLog: Bool) -> some View {
+        HStack(spacing: Space.md) {
+            Button("Rebuild", systemImage: "arrow.triangle.2.circlepath") {
+                model.startInstall(for: profile.game, rebuilding: profile)
+            }
+            .disabled(!canRebuild)
+            .help(
+                model.rom(for: profile.game) == nil
+                    ? String(localized: "Choose a verified ROM first")
+                    : String(localized: "Rebuild this profile in place while keeping saves, config.ini, and mods")
+            )
+
+            Button("Mods…", systemImage: "puzzlepiece.extension") {
+                model.modsFor = profile
+            }
+            .help("Configure preloaded mods for this profile")
+
+            Button("Save Backups…", systemImage: "archivebox") {
+                model.backupsFor = profile
+            }
+            .help("Back up or restore mmx-password.srm and save states (⇧⌘B)")
+
+            Button("Game Log…", systemImage: "doc.text") {
+                model.showGameLog(for: profile)
+            }
+            .disabled(!hasLog)
+            .help("Inspect the game’s stdout/stderr log from the last run")
+        }
+    }
+
+    @ViewBuilder
+    private func profileExtras(art: GameArt) -> some View {
+        if profile.game == .x1 {
+            DonorROMStatusBar(
+                x2ROM: model.rom(for: .x2),
+                x3ROM: model.rom(for: .x3),
+                centered: true
+            ) { target in
+                model.sidebar = SidebarItem(target)
+            }
+        }
+
+        if let failure = model.lastGameFailure, failure.profile == profile.uuid, !model.isPlaying {
+            FailureBanner(failure: failure, profile: profile)
+        }
+
+        if let failure = model.playFailure, !model.isPlaying {
+            Label(failure.message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .multilineTextAlignment(.center)
+            if failure.needsROM {
+                Button("Choose…") {
+                    model.forceWelcome = true
+                    model.showChooser = true
+                }
+            }
+        }
+
+        AchievementsSummaryRow(
+            library: model.achievements,
+            key: profile.game,
+            words: AchievementsLibrary<Game>.words(profile.game),
+            appearance: AchievementsLibrary<Game>.appearance
+        )
+
+        HStack(spacing: Space.lg) {
+            if let manual = art.manual {
+                Button("Manual") {
+                    NSWorkspace.shared.open(manual)
+                }
+            }
+            Button("Show in Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([profile.gameFolder])
+            }
+            Button("ROM Setup") {
+                model.forceWelcome = true
+            }
+        }
+        .buttonStyle(.borderless)
     }
 
     @ViewBuilder var playControls: some View {

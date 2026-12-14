@@ -1,0 +1,41 @@
+{
+  "fill" : {
+    "automatic-gradient" : "srgb:0.07843,0.39216,0.82353,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "crest.svg",
+          "name" : "crest"
+        },
+        {
+          "glass" : true,
+          "image-name" : "wings.svg",
+          "name" : "wings",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : true,
+          "image-name" : "halo.svg",
+          "name" : "halo",
+          "opacity" : 0.35
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

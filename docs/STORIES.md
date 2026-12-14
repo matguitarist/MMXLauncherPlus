@@ -110,7 +110,7 @@ Acceptance:
 - [unit] `GameArt` discovers SNES fanart, logos, 2dboxes, and manuals for X1, X2, and X3 in standard media roots.
 - [self] Data folder move and RetroAchievements sample sheet pass self-test.
 - [manual] `tools/icon_review.sh` renders cleanly across light, dark, and tinted looks.
-Status: todo
+Status: done
 
 ## M3 Updates & Release (0.3.0)
 

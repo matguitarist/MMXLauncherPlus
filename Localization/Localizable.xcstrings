@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Achievements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succès de %@"
+          }
+        }
+      }
+    },
     "%@ Donor ROM Slot": {
       "localizations": {
         "fr": {
@@ -293,6 +303,16 @@
         }
       }
     },
+    "Automatic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        }
+      }
+    },
     "Automatic Updates": {
       "localizations": {
         "fr": {
@@ -379,6 +399,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton du bas"
+          }
+        }
+      }
+    },
+    "Box art, logos, fan art, and manuals from your emulation front-end’s SNES media folder, such as ~/Emulation/Media/snes or ES-DE. They are read in place and never copied.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaquettes, logos, fan arts et manuels provenant du dossier média SNES de votre interface d’émulation, comme ~/Emulation/Media/snes ou ES-DE. Ils sont lus sur place et ne sont jamais copiés."
           }
         }
       }
@@ -479,6 +509,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CRC32 %@"
+          }
+        }
+      }
+    },
+    "Calculating…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcul…"
           }
         }
       }
@@ -763,6 +803,16 @@
         }
       }
     },
+    "Couldn’t move the data folder: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de déplacer le dossier de données : %@"
+          }
+        }
+      }
+    },
     "Couldn’t stage the built game files into the profile. Show Log has the details.": {
       "localizations": {
         "fr": {
@@ -819,6 +869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dash"
+          }
+        }
+      }
+    },
+    "Data Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier de données"
           }
         }
       }
@@ -1129,6 +1189,26 @@
         }
       }
     },
+    "Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier"
+          }
+        }
+      }
+    },
+    "Found automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé automatiquement"
+          }
+        }
+      }
+    },
     "Free from Apple, about 1 GB, installed once.": {
       "localizations": {
         "fr": {
@@ -1155,6 +1235,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeu"
+          }
+        }
+      }
+    },
+    "Game Art": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illustrations du jeu"
           }
         }
       }
@@ -1435,6 +1525,16 @@
         }
       }
     },
+    "Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplacement"
+          }
+        }
+      }
+    },
     "Log": {
       "localizations": {
         "fr": {
@@ -1541,6 +1641,16 @@
         }
       }
     },
+    "Manual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel"
+          }
+        }
+      }
+    },
     "MegaManXSNESRecomp": {
       "localizations": {
         "fr": {
@@ -1607,6 +1717,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mono"
+          }
+        }
+      }
+    },
+    "Move profiles, saves, and logs to another folder, such as an external drive": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer les profils, sauvegardes et journaux vers un autre dossier, comme un disque externe"
+          }
+        }
+      }
+    },
+    "Move…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer…"
+          }
+        }
+      }
+    },
+    "Moving the data folder…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement du dossier de données…"
           }
         }
       }
@@ -1931,6 +2071,16 @@
         }
       }
     },
+    "Profiles with their saves and logs. Moving copies them, checks the copy, then deletes the old folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profils avec leurs sauvegardes et journaux. Le déplacement les copie, vérifie la copie, puis supprime l’ancien dossier."
+          }
+        }
+      }
+    },
     "Progress since your last password save or save state is lost.": {
       "localizations": {
         "fr": {
@@ -1947,6 +2097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quittez le jeu pour modifier ces réglages."
+          }
+        }
+      }
+    },
+    "Quit the game to move the data folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez le jeu pour déplacer le dossier de données."
           }
         }
       }
@@ -2137,6 +2297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » restauré. Les sauvegardes d’avant sont dans la liste, marquées « avant restauration »."
+          }
+        }
+      }
+    },
+    "Reveal in Finder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
           }
         }
       }
@@ -2353,6 +2523,16 @@
         }
       }
     },
+    "Show %@’s achievements on RetroAchievements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les succès de %@ sur RetroAchievements"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
@@ -2369,6 +2549,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "Show my game art": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher mes illustrations de jeu"
+          }
+        }
+      }
+    },
+    "Show the data folder in Finder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le dossier de données dans le Finder"
+          }
+        }
+      }
+    },
+    "Shows each game’s achievements and what you’ve unlocked on its page. Your password is only sent to retroachievements.org to sign in; the token it returns is kept in the Keychain.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les succès de chaque jeu et votre progression sur sa page. Votre mot de passe n’est envoyé qu’à retroachievements.org pour la connexion ; le jeton renvoyé est conservé dans le trousseau."
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille"
           }
         }
       }
@@ -2555,6 +2775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le commit extrait pour %@ ne correspond pas à la recette épinglée."
+          }
+        }
+      }
+    },
+    "The disk with the data folder isn’t connected. Connect it, then reopen MMX Launcher Plus.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le disque contenant le dossier de données n’est pas branché. Branchez-le, puis rouvrez MMX Launcher Plus."
           }
         }
       }
@@ -2969,6 +3199,16 @@
         }
       }
     },
+    "Unlocks in softcore, from any emulator. Earning them in this game comes in a later version.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloqués en mode Softcore depuis n’importe quel émulateur. Le déblocage en jeu arrivera dans une version ultérieure."
+          }
+        }
+      }
+    },
     "Unpacking %@ failed. Show Log has the details.": {
       "localizations": {
         "fr": {
@@ -3107,6 +3347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Wait for the build to finish to move the data folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez la fin de la compilation pour déplacer le dossier de données."
           }
         }
       }

@@ -126,4 +126,22 @@ public enum Game: String, CaseIterable, Codable, Identifiable, Sendable {
         case .x3: "megaman-x.source.x3"
         }
     }
+
+    /// Common No-Intro / RetroArch names used when searching the player's SNES media folders.
+    public var releaseNames: [String] {
+        switch self {
+        case .x1: ["Mega Man X (USA) (Rev 1)", "Mega Man X (USA)", "Mega Man X"]
+        case .x2: ["Mega Man X2 (USA)", "Mega Man X2"]
+        case .x3: ["Mega Man X3 (USA)", "Mega Man X3"]
+        }
+    }
+
+    /// Unheadered MD5 hash used by RetroAchievements for each supported USA SNES ROM.
+    public var retroAchievementsHash: String {
+        switch self {
+        case .x1: "df1cc0c8c8c4b61e3b834cc03366611c"
+        case .x2: "67905b989b00046db06df3434ed79f04"
+        case .x3: "cfe8c11f0dce19e4fa5f3fd75775e47c"
+        }
+    }
 }
