@@ -40,7 +40,7 @@ Acceptance:
 - [unit] `BuildRecipe` pins `MegaManXSNESRecomp` (`d12988c9`) and submodule commits; `GameBuilder.checkLinks` rejects binaries linking `/opt/homebrew` or `/usr/local`.
 - [unit] Temporary unpacked ROMs (from `.zip`/`.7z`) and generated C build trees are removed after the build finishes.
 - [live] Building from a real Mega Man X (USA) (Rev 1) ROM produces a runnable arm64 `MegaManXSNESRecomp` binary.
-Status: todo
+Status: done
 
 ### S-005 Profiles, Play, crash reports, and password save backups
 As the player, each built game becomes a profile I can launch, stop, time, rename, duplicate, rebuild in place, or delete, with automatic backups of `mmx-password.srm` and `saves/` and crash report zip export.

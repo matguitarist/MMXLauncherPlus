@@ -437,6 +437,7 @@ struct LogPage: View {
     }
 }
 
+extension Profile: nonisolated Identifiable {}
 extension Profile: LauncherProfile {}
 
 enum SeedData {
