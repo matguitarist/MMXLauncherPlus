@@ -723,6 +723,16 @@
         }
       }
     },
+    "Choose the 12 SNES buttons for each player. Click one, then press the new button on any controller.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez les 12 boutons SNES de chaque joueur. Cliquez sur l’un d’eux, puis appuyez sur le nouveau bouton de n’importe quelle manette."
+          }
+        }
+      }
+    },
     "Choose…": {
       "localizations": {
         "fr": {
@@ -839,6 +849,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton de manette pour %@"
+          }
+        }
+      }
+    },
+    "Controller icons: Universal Dynamic Input (CC0)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes de manette : Universal Dynamic Input (CC0)"
           }
         }
       }
@@ -2829,6 +2849,16 @@
         }
       }
     },
+    "Swap A/B and X/Y": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverser A/B et X/Y"
+          }
+        }
+      }
+    },
     "System (%@)": {
       "localizations": {
         "fr": {
@@ -3139,6 +3169,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton du haut"
+          }
+        }
+      }
+    },
+    "Trades the controller's buttons for A and B, and for X and Y. On a Super Nintendo controller, A is on the right and X on top.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échange les boutons de la manette pour A et B, et pour X et Y. Sur la manette Super Nintendo, A est à droite et X en haut."
           }
         }
       }

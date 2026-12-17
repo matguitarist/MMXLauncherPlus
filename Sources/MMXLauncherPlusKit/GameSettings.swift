@@ -65,7 +65,7 @@ public enum AudioSamples: Int, CaseIterable, Identifiable, Sendable {
 }
 
 /// The 12 SNES controller buttons in `MegaManXSNESRecomp`'s `[GamepadMap] Controls` / `ControlsP2` order:
-/// Up, Down, Left, Right, Select, Start, B, A, Y, X, L, R.
+/// Up, Down, Left, Right, Select, Start, A, B, X, Y, L, R (its kKbdRemap).
 public enum SNESButton: String, CaseIterable, Identifiable, Sendable {
     case up
     case down
@@ -73,10 +73,10 @@ public enum SNESButton: String, CaseIterable, Identifiable, Sendable {
     case right
     case select
     case start
-    case b
     case a
-    case y
+    case b
     case x
+    case y
     case l
     case r
 
@@ -380,10 +380,12 @@ public struct GameSettings: Equatable, Sendable {
         }
     }
 
+    /// An empty place in the line is a button nothing plays.
     static func parseGamepadControls(_ raw: String) -> [SNESButton: String] {
         var result = defaultGamepadControls
+        guard !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return result }
         let parts = raw.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-        for (button, value) in zip(SNESButton.allCases, parts) where !value.isEmpty {
+        for (button, value) in zip(SNESButton.allCases, parts) {
             result[button] = value
         }
         return result

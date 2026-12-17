@@ -1,5 +1,6 @@
 import AppKit
-import GameController
+import ControllerKit
+import ControllerKitUI
 import MMXLauncherPlusKit
 import SwiftData
 import SwiftUI
@@ -269,10 +270,13 @@ struct ControlsSettingsView: View {
     @State private var settings = GameSettings()
     @State private var loadedFor: UUID?
     @State private var saveError: String?
-    @State private var controllers = ControllerMonitor()
     @State private var selectedPlayer: ControlPlayer = .player1
     @State private var listeningHotkey: HotkeyAction?
+    /// The button waiting for a press on a controller.
+    @State private var listeningButton: SNESButton?
     @State private var monitor: Any?
+
+    private var controllers: ControllerMonitor { model.controllers }
 
     private var selectedProfile: Profile? {
         profiles.first { $0.uuid == model.selection } ?? model.currentProfile ?? profiles.first
@@ -288,21 +292,27 @@ struct ControlsSettingsView: View {
                     save(profile)
                 }
                 .onChange(of: listeningHotkey) { _, action in
-                    action == nil ? stopListening() : startListening()
+                    if action != nil { listeningButton = nil }
+                    updateListening()
                 }
-                .onDisappear { listeningHotkey = nil }
+                .onChange(of: listeningButton) { _, button in
+                    if button != nil { listeningHotkey = nil }
+                    updateListening()
+                }
+                .onChange(of: selectedPlayer) { listeningButton = nil }
+                .onAppear { controllers.startWatchingPresses() }
+                .onDisappear {
+                    listeningHotkey = nil
+                    listeningButton = nil
+                    controllers.stopWatchingPresses()
+                }
         }
     }
 
     @ViewBuilder private var form: some View {
         Section("Controllers") {
-            LabeledContent("Connected") {
-                Text(connected)
-                    .foregroundStyle(controllers.names.isEmpty ? .secondary : .primary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(connected)
-            }
+            ConnectedControllersList(controllers, accent: Palette.accent)
+            ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
             Toggle("Enable Player 1 gamepad", isOn: $settings.enableGamepad1)
             Toggle("Enable Player 2 gamepad", isOn: $settings.enableGamepad2)
             LabeledContent("Deadzone") {
@@ -337,20 +347,11 @@ struct ControlsSettingsView: View {
 
             ForEach(SNESButton.displayOrder) { button in
                 LabeledContent {
-                    Picker(button.title, selection: padBinding(for: button)) {
-                        ForEach(PadButton.all, id: \.self) { name in
-                            Text(PadButton.title(name)).tag(name)
-                        }
-                        let current = currentPadValue(for: button)
-                        if !current.isEmpty, PadButton.match(current) == nil {
-                            Text("Other (\(current))").tag(current)
-                        }
-                    }
-                    .labelsHidden()
-                    .accessibilityLabel(Text("Controller button for \(button.title)"))
+                    padCell(button)
                 } label: {
                     HStack(spacing: Space.xs) {
                         Text(button.title)
+                            .foregroundStyle(isPressed(button) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
                         if let action = button.action {
                             Text(action)
                                 .foregroundStyle(.secondary)
@@ -359,10 +360,15 @@ struct ControlsSettingsView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            Button("Swap A/B and X/Y") {
+                (pad[.a], pad[.b]) = (pad[.b], pad[.a])
+                (pad[.x], pad[.y]) = (pad[.y], pad[.x])
+            }
+            .help("Trades the controller's buttons for A and B, and for X and Y. On a Super Nintendo controller, A is on the right and X on top.")
         } header: {
             Text("Gamepad Mapping")
         } footer: {
-            Text("Configure the 12 SNES buttons for Player 1 and Player 2 gamepads.")
+            Text("Choose the 12 SNES buttons for each player. Click one, then press the new button on any controller.")
         }
         .disabled(model.isPlaying)
 
@@ -390,10 +396,6 @@ struct ControlsSettingsView: View {
         SaveErrorSection(message: saveError)
     }
 
-    private var connected: String {
-        controllers.names.isEmpty ? String(localized: "None connected") : controllers.names.formatted(.list(type: .and))
-    }
-
     private var deadzoneBinding: Binding<Double> {
         Binding {
             Double(settings.gamepadDeadzone)
@@ -403,24 +405,34 @@ struct ControlsSettingsView: View {
         }
     }
 
-    private func currentPadValue(for button: SNESButton) -> String {
-        let map = selectedPlayer == .player1 ? settings.controlsP1 : settings.controlsP2
-        return map[button] ?? GameSettings.defaultGamepadControls[button]!
+    /// The chosen player's buttons.
+    private var pad: [SNESButton: String] {
+        get { selectedPlayer == .player1 ? settings.controlsP1 : settings.controlsP2 }
+        nonmutating set {
+            if selectedPlayer == .player1 { settings.controlsP1 = newValue } else { settings.controlsP2 = newValue }
+        }
     }
 
-    private func padBinding(for button: SNESButton) -> Binding<String> {
-        Binding {
-            let value = currentPadValue(for: button)
-            return PadButton.match(value) ?? value
-        } set: { name in
-            let current = currentPadValue(for: button)
-            guard PadButton.match(current) != name else { return }
-            if selectedPlayer == .player1 {
-                settings.controlsP1[button] = name
-            } else {
-                settings.controlsP2[button] = name
-            }
-        }
+    private func padCell(_ button: SNESButton) -> some View {
+        let value = pad[button] ?? ""
+        return ControllerButtonPicker(String(localized: "Controller button for \(button.title)"),
+                                      selection: Binding { PadButton.button(value) } set: { assign($0, to: button) },
+                                      isListening: Binding { listeningButton == button } set: { listeningButton = $0 ? button : nil },
+                                      monitor: controllers, choices: PadButton.all.compactMap(PadButton.button),
+                                      unknown: value.isEmpty ? nil : String(localized: "Other (\(value))"))
+            .pressedHighlight(isPressed(button), accent: Palette.accent, cornerRadius: Radius.control)
+    }
+
+    /// The button that had the new one gets this one's old one, so one press never does two things.
+    private func assign(_ new: ControllerButton?, to button: SNESButton) {
+        pad = pad.mapValues { PadButton.match($0) ?? $0 }
+        pad.trade(new.flatMap(PadButton.name) ?? "", to: button, unassigned: "")
+    }
+
+    /// Whether what plays this button is held down now. The left stick moves like the d-pad.
+    private func isPressed(_ button: SNESButton) -> Bool {
+        if let direction = button.direction, controllers.leftStick.contains(direction) { return true }
+        return PadButton.button(pad[button] ?? "").map(controllers.pressed.contains) ?? false
     }
 
     private func hotkeyButton(for action: HotkeyAction) -> some View {
@@ -449,9 +461,15 @@ struct ControlsSettingsView: View {
         .accessibilityValue(Text(label))
     }
 
-    private func startListening() {
+    private func updateListening() {
         stopListening()
+        guard listeningHotkey != nil || listeningButton != nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { event in
+            if listeningButton != nil {
+                guard event.keyCode == 53 else { return event }
+                listeningButton = nil
+                return nil
+            }
             guard let target = listeningHotkey else { return event }
             if event.keyCode == 53 {
                 listeningHotkey = nil
@@ -479,6 +497,7 @@ struct ControlsSettingsView: View {
     private func load(_ profile: Profile) {
         loadedFor = nil
         listeningHotkey = nil
+        listeningButton = nil
         settings = GameSettings.load(from: GameSettings.file(in: profile.gameFolder))
         saveError = nil
         loadedFor = profile.uuid
@@ -514,6 +533,17 @@ extension SNESButton {
         }
     }
 
+    /// The d-pad direction this is, if it's one.
+    var direction: ControllerButton? {
+        switch self {
+        case .up: .dpadUp
+        case .down: .dpadDown
+        case .left: .dpadLeft
+        case .right: .dpadRight
+        default: nil
+        }
+    }
+
     var action: String? {
         switch self {
         case .b: String(localized: "Jump")
@@ -542,65 +572,5 @@ extension HotkeyAction {
         case .toggleWidescreen: String(localized: "Toggle widescreen")
         case .displayPerf: String(localized: "Performance overlay")
         }
-    }
-}
-
-enum PadButton {
-    static let all = [
-        "DpadUp", "DpadDown", "DpadLeft", "DpadRight",
-        "A", "B", "X", "Y",
-        "Lb", "Rb", "L2", "R2", "L3", "R3",
-        "Back", "Start", "Guide",
-    ]
-
-    static func match(_ value: String) -> String? {
-        let alias = ["l1": "Lb", "r1": "Rb"][value.lowercased()]
-        return alias ?? all.first { $0.caseInsensitiveCompare(value) == .orderedSame }
-    }
-
-    static func title(_ name: String) -> String {
-        switch name {
-        case "DpadUp": String(localized: "D-pad Up")
-        case "DpadDown": String(localized: "D-pad Down")
-        case "DpadLeft": String(localized: "D-pad Left")
-        case "DpadRight": String(localized: "D-pad Right")
-        case "A": String(localized: "Bottom Button")
-        case "B": String(localized: "Right Button")
-        case "X": String(localized: "Left Button")
-        case "Y": String(localized: "Top Button")
-        case "Lb": String(localized: "Left Shoulder")
-        case "Rb": String(localized: "Right Shoulder")
-        case "L2": String(localized: "Left Trigger")
-        case "R2": String(localized: "Right Trigger")
-        case "L3": String(localized: "Left Stick Press")
-        case "R3": String(localized: "Right Stick Press")
-        case "Back": String(localized: "Back (View)")
-        case "Start": String(localized: "Start (Menu)")
-        case "Guide": String(localized: "Home")
-        default: name
-        }
-    }
-}
-
-@MainActor @Observable
-final class ControllerMonitor {
-    private(set) var names: [String] = []
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-
-    init() {
-        refresh()
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refresh() }
-            })
-        }
-    }
-
-    private func refresh() {
-        names = Self.connected()
-    }
-
-    static func connected() -> [String] {
-        GCController.controllers().map { $0.vendorName ?? String(localized: "Controller") }
     }
 }

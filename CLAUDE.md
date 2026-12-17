@@ -39,6 +39,9 @@ Shared rules for how every project is laid out and named:
 
 ## Checks specific to this app
 
+- `APP_SNAPSHOT_CONTROLLER="Pro Controller;Stadia Controller" tools/snap.sh` shows Settings › Controls as with those
+  controllers connected, the first in use (ControllerKit guesses the family from the name); empty for none.
+  `APP_SNAPSHOT_PRESSED=right,l1` holds buttons down.
 - Never test against the real database, `~/Library/Application Support/MMXLauncherPlus/MMXLauncherPlus.store`.
 - Never copy, ship, upload, or download any ROM, copyrighted Capcom art, or code generated from a ROM.
 - Run `swift test --scratch-path ~/Library/Developer/MMXLauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,

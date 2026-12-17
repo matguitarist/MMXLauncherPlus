@@ -1,5 +1,6 @@
 import AppKit
 import AppShellUpdates
+import ControllerKit
 import MMXLauncherPlusKit
 import SwiftUI
 
@@ -125,6 +126,7 @@ struct AboutSection: View {
                 Spacer()
                 Link("recomp-ui", destination: Credits.recompUI)
             }
+            Link("Controller icons: Universal Dynamic Input (CC0)", destination: ControllerIcons.creditURL)
         } header: {
             Text("About")
         } footer: {
@@ -218,6 +220,7 @@ enum AboutCredits {
                 ("snesrecomp", Credits.snesrecomp),
                 (Credits.upstreamLicenseName, Credits.upstreamLicenseURL),
                 ("PERMISSIONS.md", Credits.upstreamPermissionsURL),
+                (ControllerIcons.creditName, ControllerIcons.creditURL),
             ]),
             .text(String(localized: "MMX Launcher Plus ships no ROMs, generated C code, or copyrighted assets. Your ROMs stay where they are.")),
         ]

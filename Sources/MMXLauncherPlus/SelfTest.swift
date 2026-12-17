@@ -1,6 +1,7 @@
 import AppKit
 import AppTestKit
 import ArchiveKit
+import ControllerKit
 import Foundation
 import LauncherKit
 import LogKit
@@ -81,8 +82,8 @@ extension SelfTest {
             about.enumerateAttribute(.link, in: NSRange(location: 0, length: about.length)) { value, _, _ in
                 if let url = value as? URL { links.insert(url) }
             }
-            check("About links to upstream projects and PolyForm license",
-                  links == Set([Credits.megaManXRecomp, Credits.snesrecomp, Credits.upstreamLicenseURL, Credits.upstreamPermissionsURL]),
+            check("About links to upstream projects, PolyForm license and the controller icons",
+                  links == Set([Credits.megaManXRecomp, Credits.snesrecomp, Credits.upstreamLicenseURL, Credits.upstreamPermissionsURL, ControllerIcons.creditURL]),
                   "\(links)")
             check("About credits mention mstan, RetroPortingToolKit, RaphaelAzev, and Project Zero",
                   about.string.contains(Credits.recompAuthor)

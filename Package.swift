@@ -23,6 +23,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // RetroAchievements sign-in and each game's achievements, shared with Attic.
         .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.2.0"),
+        // Controllers, their buttons' names and icons, shared by my apps.
+        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.3.0"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
@@ -34,6 +36,7 @@ let package = Package(
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
+                .product(name: "ControllerKit", package: "ControllerKit"),
             ]
         ),
         .executableTarget(
@@ -49,6 +52,7 @@ let package = Package(
                 .product(name: "FileKit", package: "FileKit"),
                 .product(name: "AppTestKit", package: "AppTestKit"),
                 .product(name: "AchievementsKitUI", package: "AchievementsKit"),
+                .product(name: "ControllerKitUI", package: "ControllerKit"),
             ],
             // App code runs on the main thread unless you say otherwise.
             swiftSettings: [.defaultIsolation(MainActor.self)],

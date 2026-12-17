@@ -29,7 +29,11 @@ struct GameSettingsTests {
         #expect(settings.enableGamepad1 == true)
         #expect(settings.enableGamepad2 == true)
         #expect(settings.gamepadDeadzone == 10000)
-        #expect(SNESButton.allCases == [.up, .down, .left, .right, .select, .start, .b, .a, .y, .x, .l, .r])
+        #expect(SNESButton.allCases == [.up, .down, .left, .right, .select, .start, .a, .b, .x, .y, .l, .r])
+        // The game's own line: A is on the right, B at the bottom, as on a Super Nintendo controller.
+        #expect(GameSettings.formatGamepadControls(GameSettings.defaultGamepadControls)
+                == "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb")
+        #expect(GameSettings.parseGamepadControls("DpadUp, , DpadLeft")[.down] == "")
     }
 
     @Test("Round-trip preserves comments, unknown keys, and unknown sections")
@@ -109,8 +113,8 @@ struct GameSettingsTests {
         #expect(loaded.enableGamepad1 == true)
         #expect(loaded.enableGamepad2 == false)
         #expect(loaded.gamepadDeadzone == 12500)
-        #expect(loaded.controlsP1[.b] == "A")
-        #expect(loaded.controlsP2[.b] == "B")
+        #expect(loaded.controlsP1[.b] == "B")
+        #expect(loaded.controlsP2[.b] == "A")
         #expect(loaded.controlsP2[.l] == "L2")
         #expect(loaded.controlsP2[.r] == "R2")
 
