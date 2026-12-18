@@ -1359,6 +1359,16 @@
         }
       }
     },
+    "Gamepads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manettes de jeu"
+          }
+        }
+      }
+    },
     "Gameplay": {
       "localizations": {
         "fr": {
@@ -2417,6 +2427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rétablir la valeur par défaut"
+          }
+        }
+      }
+    },
+    "Restore Defaults": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les valeurs par défaut"
           }
         }
       }

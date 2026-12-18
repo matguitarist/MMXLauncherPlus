@@ -310,9 +310,29 @@ struct ControlsSettingsView: View {
     }
 
     @ViewBuilder private var form: some View {
-        Section("Controllers") {
-            ConnectedControllersList(controllers, accent: Palette.accent)
-            ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
+        ControllersSection(controllers, accent: Palette.accent)
+            .disabled(model.isPlaying)
+
+        ButtonMappingSection(
+            rows: SNESButton.displayOrder.map { button in
+                ButtonMappingRow(id: "\(button)", title: button.title, action: button.action, isPressed: isPressed(button)) {
+                    padCell(button)
+                }
+            },
+            players: ControlPlayer.allCases.map { (id: $0, title: $0.title) },
+            player: $selectedPlayer,
+            swap: (.faceButtons, {
+                (pad[.a], pad[.b]) = (pad[.b], pad[.a])
+                (pad[.x], pad[.y]) = (pad[.y], pad[.x])
+            }),
+            restore: { pad = GameSettings.defaultGamepadControls },
+            canRestore: pad != GameSettings.defaultGamepadControls,
+            accent: Palette.accentText,
+            footer: Text("Choose the 12 SNES buttons for each player. Click one, then press the new button on any controller.")
+        )
+        .disabled(model.isPlaying)
+
+        Section("Gamepads") {
             Toggle("Enable Player 1 gamepad", isOn: $settings.enableGamepad1)
             Toggle("Enable Player 2 gamepad", isOn: $settings.enableGamepad2)
             LabeledContent("Deadzone") {
@@ -337,42 +357,6 @@ struct ControlsSettingsView: View {
         .disabled(model.isPlaying)
 
         Section {
-            Picker("Player", selection: $selectedPlayer) {
-                ForEach(ControlPlayer.allCases) { player in
-                    Text(player.title).tag(player)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
-            ForEach(SNESButton.displayOrder) { button in
-                LabeledContent {
-                    padCell(button)
-                } label: {
-                    HStack(spacing: Space.xs) {
-                        Text(button.title)
-                            .foregroundStyle(isPressed(button) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
-                        if let action = button.action {
-                            Text(action)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            Button("Swap A/B and X/Y") {
-                (pad[.a], pad[.b]) = (pad[.b], pad[.a])
-                (pad[.x], pad[.y]) = (pad[.y], pad[.x])
-            }
-            .help("Trades the controller's buttons for A and B, and for X and Y. On a Super Nintendo controller, A is on the right and X on top.")
-        } header: {
-            Text("Gamepad Mapping")
-        } footer: {
-            Text("Choose the 12 SNES buttons for each player. Click one, then press the new button on any controller.")
-        }
-        .disabled(model.isPlaying)
-
-        Section {
             ForEach(HotkeyAction.primaryControlsOrder) { action in
                 LabeledContent(action.title) {
                     hotkeyButton(for: action)
@@ -380,11 +364,11 @@ struct ControlsSettingsView: View {
             }
             HStack {
                 Spacer()
-                Button("Reset Defaults") {
+                Button("Restore Defaults") {
                     listeningHotkey = nil
-                    settings.resetControls()
+                    settings.keyMap = GameSettings.defaultKeyMap
                 }
-                .disabled(settings.isControlsDefault)
+                .disabled(settings.keyMap == GameSettings.defaultKeyMap)
             }
         } header: {
             Text("Keyboard Hotkeys")
