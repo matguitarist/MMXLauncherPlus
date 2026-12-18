@@ -1,6 +1,7 @@
 import AppKit
 import ControllerKit
 import ControllerKitUI
+import LauncherKitUI
 import MMXLauncherPlusKit
 import SwiftData
 import SwiftUI
@@ -31,18 +32,11 @@ struct SettingsProfilePicker: View {
 
     var body: some View {
         if let selectedProfile {
-            Section {
-                Picker("Profile", selection: selection) {
-                    ForEach(profiles, id: \.uuid) { profile in
-                        Text(verbatim: label(for: profile)).tag(profile.uuid)
-                    }
-                }
-            } footer: {
-                if model.isPlaying {
-                    Text("Quit the game to change these settings.")
-                } else {
-                    Text("Saved to config.ini for \(selectedProfile.name). Changes apply the next time you play.")
-                }
+            ProfileSettingsSection(profiles: profiles, current: selectedProfile, isPlaying: model.isPlaying,
+                                   title: label(for:),
+                                   note: Text("Saved to config.ini for \(selectedProfile.name). Changes apply the next time you play.")) { picked in
+                model.activeGame = picked.game
+                model.selection = picked.uuid
             }
         } else {
             Section {
@@ -64,33 +58,9 @@ struct SettingsProfilePicker: View {
         }
     }
 
-    private var selection: Binding<UUID> {
-        Binding {
-            selectedProfile?.uuid ?? UUID()
-        } set: { newID in
-            if let picked = profiles.first(where: { $0.uuid == newID }) {
-                model.activeGame = picked.game
-                model.selection = picked.uuid
-            }
-        }
-    }
-
     private func label(for profile: Profile) -> String {
         let games = Set(profiles.map(\.game))
         return games.count > 1 ? "\(profile.name) (\(profile.game.shortName))" : profile.name
-    }
-}
-
-struct SaveErrorSection: View {
-    let message: String?
-
-    var body: some View {
-        if let message {
-            Section {
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .symbolRenderingMode(.multicolor)
-            }
-        }
     }
 }
 
@@ -126,7 +96,7 @@ struct DisplaySettingsView: View {
                 Text("Press Ctrl+L or Select+L3 mid-game to reopen the in-game menu.")
             }
             Toggle("Auto-save", isOn: $settings.autosave)
-            Toggle("Fullscreen", isOn: $settings.fullscreen)
+            Toggle("Full screen", isOn: $settings.fullscreen)
             Picker("Window scale", selection: $settings.windowScale) {
                 ForEach(GameSettings.windowScaleRange, id: \.self) { scale in
                     Text(verbatim: "\(scale)× (\(256 * scale) × \(224 * scale))").tag(scale)
@@ -162,7 +132,7 @@ struct DisplaySettingsView: View {
         }
         .disabled(model.isPlaying)
 
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
     private func load(_ profile: Profile) {
@@ -240,7 +210,7 @@ struct SoundSettingsView: View {
         }
         .disabled(model.isPlaying)
 
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
     private func load(_ profile: Profile) {
@@ -377,7 +347,7 @@ struct ControlsSettingsView: View {
         }
         .disabled(model.isPlaying)
 
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
     private var deadzoneBinding: Binding<Double> {
@@ -549,7 +519,7 @@ extension HotkeyAction {
         case .openLauncher: String(localized: "Open in-game menu")
         case .saveStateMenu: String(localized: "Save state menu")
         case .rewind: String(localized: "Rewind")
-        case .fullscreen: String(localized: "Fullscreen")
+        case .fullscreen: String(localized: "Full screen")
         case .turbo: String(localized: "Turbo")
         case .reset: String(localized: "Reset")
         case .pause: String(localized: "Pause")
