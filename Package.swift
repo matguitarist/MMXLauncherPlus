@@ -24,7 +24,7 @@ let package = Package(
         // RetroAchievements sign-in and each game's achievements, shared with Attic.
         .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.2.0"),
         // Controllers, their buttons' names and icons, shared by my apps.
-        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.4.0"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
