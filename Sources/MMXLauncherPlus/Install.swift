@@ -43,6 +43,9 @@ struct InstallState: Equatable {
     var failure: String?
     var missingTools: [MissingTool] = []
     var finishedName: String?
+    /// What Try Again builds again: the profile being rebuilt, and the upstream release it was updating to.
+    var target: UUID?
+    var update: EngineUpdate?
 
     mutating func appendLog(_ line: String) {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -124,11 +127,12 @@ extension ProfileBuilder.Failure {
 }
 
 extension AppModel {
-    func startInstall(for game: Game = .x1, rebuilding target: Profile? = nil) {
+    /// Builds `game` into a new profile, or into `target`: with `update`'s sources, or the version `target` should have.
+    func startInstall(for game: Game = .x1, rebuilding target: Profile? = nil, update: EngineUpdate? = nil) {
         let targetGame = target?.game ?? game
         guard installTask == nil,
               !isPlaying,
-              let recipe = BuildRecipe.current(for: targetGame),
+              let recipe = recipe(for: targetGame, rebuilding: target, update: update),
               let source = rom(for: targetGame)
         else { return }
 
@@ -139,7 +143,7 @@ extension AppModel {
         )
         let romSHA256 = source.sha256
 
-        install = InstallState(game: targetGame, version: recipe.version)
+        install = InstallState(game: targetGame, version: recipe.version, target: target?.uuid, update: update)
         log.post(.info, "Building \(recipe.executable), recipe \(recipe.version) (\(recipe.shortCommit))", source: "Build")
 
         let cancel = Shell.CancelFlag()
@@ -226,7 +230,8 @@ extension AppModel {
                         game: recipe.game,
                         version: recipe.version,
                         installedAt: target.installedAt,
-                        romSHA256: romSHA256
+                        romSHA256: romSHA256,
+                        commit: recipe.commit
                     )
                     let targetFolder = target.folder
                     let gameFolder = try await Task.detached(priority: .userInitiated) {
@@ -248,7 +253,7 @@ extension AppModel {
 
                 let uuid = UUID()
                 let profileFolder = DataFolder.profiles.appending(path: uuid.uuidString, directoryHint: .isDirectory)
-                let info = ProfileBuilder.Info(game: recipe.game, version: recipe.version, romSHA256: romSHA256)
+                let info = ProfileBuilder.Info(game: recipe.game, version: recipe.version, romSHA256: romSHA256, commit: recipe.commit)
                 let gameFolder = try await Task.detached(priority: .userInitiated) {
                     try ProfileBuilder.install(built: built, into: profileFolder, info: info)
                 }.value
@@ -295,9 +300,22 @@ extension AppModel {
     }
 
     func retryInstall() {
-        let game = install?.game ?? activeGame
+        let failed = install
+        let target = failed?.target.flatMap { uuid in profiles.first { $0.uuid == uuid } }
         install = nil
-        startInstall(for: game)
+        // The profile being rebuilt was deleted meanwhile: building a new one isn't what Try Again says.
+        if failed?.target != nil, target == nil { return }
+        startInstall(for: failed?.game ?? activeGame, rebuilding: target, update: failed?.update)
+    }
+
+    func recipe(for game: Game, rebuilding target: Profile?, update: EngineUpdate?) -> BuildRecipe? {
+        if let update { return BuildRecipe.current(for: game)?.building(update) }
+        guard let target else { return BuildRecipe.current(for: game) }
+        return BuildRecipe.rebuilding(
+            game: game,
+            installedVersion: target.gameVersion,
+            installedCommit: ProfileBuilder.Info.read(from: target.folder)?.commit
+        )
     }
 
     func cancelInstall() {

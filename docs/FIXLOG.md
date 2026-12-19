@@ -1,5 +1,12 @@
 # Fix log
 
+## 2026-12-19 Try Again after a failed rebuild made a second profile
+
+Symptom: When rebuilding a profile failed, Try Again built the game into a new profile ("Mega Man X 2") and left the old one as it was.
+Cause: `retryInstall()` kept only the game of the failed build, not the profile being rebuilt.
+Fix: `InstallState` keeps `target` and `update`, and `retryInstall()` starts the same build again; if the profile was deleted meanwhile, it builds nothing.
+Rule: A retry starts from everything the first attempt was given, not from what can be worked out again.
+
 ## 2026-12-14 Mega Man X3 build fails looking for `snesrecomp-analyze`
 
 Symptom: Building Mega Man X3 failed during ROM analysis with `RuntimeError: Cargo succeeded but did not create .../snesrecomp/recompiler-rs/target/release/snesrecomp-analyze`.

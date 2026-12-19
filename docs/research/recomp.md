@@ -7,13 +7,13 @@ Tags: `[V]` verified on this Mac, `[K]` known from upstream source/docs, `[U]` u
 
 All three SNES *Mega Man X* static recompilations exist under `mstan` and share the same engine (`RetroPortingToolKit/snesrecomp`) and launcher UI submodule (`RetroPortingToolKit/recomp-ui`):
 
-| Game | Repo | Latest Tag / Commit (2026-12-12) | Executable | ROM (`rom_identity.txt`) |
+| Game | Repo | Pinned Tag / Commit (X1 2026-12-19, X2 and X3 2026-12-12) | Executable | ROM (`rom_identity.txt`) |
 | --- | --- | --- | --- | --- |
-| Mega Man X | `mstan/MegaManXSNESRecomp` | `v2.4.17` (`d12988c97fea44dfca6293792679be0a9d87afbc`) | `MegaManXSNESRecomp` | `mmx.sfc` — USA Rev 1, LoROM, CRC32 `DED53C64`, SHA-256 `b8f70a6e7fb93819f79693578887e2c11e196bdf1ac6ddc7cb924b1ad0be2d32` |
+| Mega Man X | `mstan/MegaManXSNESRecomp` | `v2.4.19` (`fe7dc88e64e8cb5f98d3e069efd9698d0255f745`) | `MegaManXSNESRecomp` | `mmx.sfc` — USA Rev 1, LoROM, CRC32 `DED53C64`, SHA-256 `b8f70a6e7fb93819f79693578887e2c11e196bdf1ac6ddc7cb924b1ad0be2d32` |
 | Mega Man X2 | `mstan/MegaManX2Recomp` | `v0.2.4` (`2f284a391ed7b47144faf8c3b6ed38ab437ce520`) | `MegaManX2SNESRecomp` | `mmx2.sfc` — USA, LoROM + Cx4, 1,572,864 B, CRC32 `947B0355`, SHA-256 `f3246755f608a1e1dc9c848b61da3b824c7853b29b3be40df6fc7f2793a887ed` |
 | Mega Man X3 | `mstan/MegamanX3SNESRecomp` | `v0.1.1` (`fbe4ea823801ab8889d5b739aa4cfc24514e3f0b`) | `MegaManX3SNESRecomp` | `mmx3.sfc` — USA, LoROM + Cx4, 2,097,152 B, CRC32 `FA0FE671`, SHA-256 `65b03268afac296330e8ff8d60dd0825879e13ed658b37713c034a3bd074f1d7` |
 
-Pinned submodules in `MegaManXSNESRecomp` (`d12988c9`) `[V]`:
+Pinned submodules in `MegaManXSNESRecomp` (`d12988c9`, v2.4.17; v2.4.19 has `snesrecomp` `60d8b0d8` and `recomp-ui` `78206efd`) `[V]`:
 - `snesrecomp`: `af3c34538dcd59c0c690fac1a7f97945c1d7915a`
 - `recomp-ui`: `5faf8cddbc67d370453f8783d52b4cd438c08dd4`
 - `snesrecomp/lib/recomp-net`: `7a4d330ecf995b881d167234da3c0b01675fd512`

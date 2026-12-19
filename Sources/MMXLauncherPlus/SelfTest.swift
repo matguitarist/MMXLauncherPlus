@@ -168,17 +168,17 @@ extension SelfTest {
         let x1 = BuildRecipe.current(for: .x1)
         let x2 = BuildRecipe.current(for: .x2)
         let x3 = BuildRecipe.current(for: .x3)
-        check("BuildRecipe.current(for: .x1) pins MegaManXSNESRecomp d12988c9",
-              x1?.commit.hasPrefix("d12988c9") == true
-                  && x1?.snesrecompCommit.hasPrefix("af3c3453") == true
-                  && x1?.recompUICommit.hasPrefix("5faf8cdd") == true)
+        check("BuildRecipe.current(for: .x1) pins MegaManXSNESRecomp fe7dc88e",
+              x1?.commit.hasPrefix("fe7dc88e") == true
+                  && x1?.snesrecompCommit?.hasPrefix("60d8b0d8") == true
+                  && x1?.recompUICommit?.hasPrefix("78206efd") == true)
         check("BuildRecipe.current(for: .x2) pins MegaManX2Recomp 2f284a39",
               x2?.commit.hasPrefix("2f284a39") == true
-                  && x2?.snesrecompCommit.hasPrefix("72cecbd6") == true
+                  && x2?.snesrecompCommit?.hasPrefix("72cecbd6") == true
                   && x2?.executable == "MegaManX2SNESRecomp")
         check("BuildRecipe.current(for: .x3) pins MegamanX3SNESRecomp fbe4ea82",
               x3?.commit.hasPrefix("fbe4ea82") == true
-                  && x3?.snesrecompCommit.hasPrefix("635c5581") == true
+                  && x3?.snesrecompCommit?.hasPrefix("635c5581") == true
                   && x3?.executable == "MegaManX3SNESRecomp")
     }
 
@@ -326,6 +326,7 @@ extension SelfTest {
 
             let recipe = BuildRecipe(
                 version: version,
+                release: version,
                 game: .x1,
                 repoURL: BuildRecipe.x1.repoURL,
                 commit: BuildRecipe.x1.commit,
@@ -642,6 +643,7 @@ extension SelfTest {
                     game: game,
                     recipeVersion: recipe.version,
                     pinnedCommit: recipe.commit,
+                    engine: EngineUpdateState(pinnedCommit: recipe.commit, checkedAt: now),
                     checkedAt: now
                 ))
             }
@@ -710,6 +712,27 @@ extension SelfTest {
                   && (try? String(contentsOf: outdated.gameFolder.appending(path: "config.ini"), encoding: .utf8)) == customConfig
                   && (try? Data(contentsOf: outdated.passwordSaveFile)) == customSRM
                   && (try? String(contentsOf: outdated.gameFolder.appending(path: "mods/preloaded/state.toml"), encoding: .utf8)) == customModState)
+
+        // 3. An upstream release newer than the pin is offered, and Rebuild and Try Again keep to it
+        check("a profile with the tested recipe is offered nothing", !model.hasUpdate(for: outdated))
+        SeedData.offerEngineUpdate(model: model)
+        let offer = model.updateOffer(for: outdated)
+        check("a newer upstream release is offered with the notes of every release since the profile's",
+              offer?.engine?.tag == "v2.4.21" && offer?.notes.map(\.tag) == ["v2.4.21", "v2.4.20"] && offer?.installedRelease == "v2.4.19",
+              "\(String(describing: offer))")
+        let update = offer?.engine
+        check("the update builds the release's own commit",
+              model.recipe(for: .x1, rebuilding: outdated, update: update)?.commit == update?.commit)
+
+        outdated.gameVersion = "v2.4.21"
+        try? ProfileBuilder.Info(game: .x1, version: "v2.4.21", commit: update?.commit).write(to: outdated.folder)
+        check("a profile updated to that release is up to date, and Rebuild keeps the release",
+              !model.hasUpdate(for: outdated)
+                  && model.recipe(for: .x1, rebuilding: outdated, update: nil)?.commit == update?.commit)
+
+        model.install = InstallState(game: .x1, version: "v2.4.21", failure: "test", target: UUID(), update: update)
+        model.retryInstall()
+        check("Try Again never builds a new profile in place of a deleted one", model.install == nil && model.installTask == nil)
     }
 
     private static func checkROMVerificationAndCrossGameSlots(model: AppModel) async {

@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/LauncherKit",
       "state" : {
-        "revision" : "680833f9fe530bb7373f416d0bd1a7cd5d33ceb3",
-        "version" : "0.8.0"
+        "revision" : "67a42983a78ff0749812a0e09bbcef92d53db342",
+        "version" : "0.9.0"
       }
     },
     {

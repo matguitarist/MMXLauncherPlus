@@ -65,6 +65,12 @@ struct MMXLauncherPlusApp: App {
                 }
                 .keyboardShortcut(".")
                 .disabled(!model.isPlaying)
+
+                Divider()
+                Button("Check for Game Updates") {
+                    Task { await model.checkForRecipeUpdates(force: true) }
+                }
+                .disabled(model.checkingRecipes)
             }
             CommandMenu("Profile") {
                 let profile = model.currentProfile
@@ -82,7 +88,8 @@ struct MMXLauncherPlusApp: App {
                 Button("Show in Finder") { if let profile { model.reveal(profile) } }
                     .keyboardShortcut("r", modifiers: [.command, .option])
                     .disabled(off)
-                Button("Rebuild") {
+                let newer = profile.flatMap { model.updateOffer(for: $0) }
+                Button(newer.map { String(localized: "Update to \($0.version)") } ?? String(localized: "Rebuild")) {
                     if let profile {
                         model.rebuildOutdatedProfile(profile)
                     }
@@ -190,6 +197,7 @@ final class AppModel {
     var recipeUpdateCache = RecipeUpdateCheck.Cache()
     var checkingRecipes = false
     var recipeCheckMessage: String?
+    var recipeCheckError: String?
 
     var dataMove: (done: Int64, total: Int64)?
     var dataMoveError: String?

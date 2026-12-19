@@ -164,7 +164,7 @@ struct ProfileSummary: View {
                         .accessibilityAddTraits(.isHeader)
                 }
 
-                Text("\(profile.game.executableName) · \(profile.gameVersion)")
+                Text("\(profile.game.executableName) · \(profile.versionLabel)")
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: Space.sm) {
@@ -265,8 +265,8 @@ struct ProfileSummary: View {
 
     @ViewBuilder
     private func profileExtras(art: GameArt) -> some View {
-        if let newerRecipe = model.availableRecipeUpdate(for: profile), !model.isPlaying {
-            RecipeUpdateBanner(recipe: newerRecipe, profile: profile)
+        if !model.isPlaying {
+            ProfileUpdateBanner(profile: profile)
         }
 
         if profile.game == .x1 {
@@ -316,6 +316,13 @@ struct ProfileSummary: View {
             }
         }
         .buttonStyle(.borderless)
+
+        UpdateCheckStatus(
+            isChecking: model.checkingRecipes,
+            error: model.recipeCheckError,
+            lastChecked: model.recipeUpdateCache.snapshot(for: profile.game)?.engine?.checkedAt,
+            updateAvailable: model.hasUpdate(for: profile)
+        )
     }
 
     @ViewBuilder var playControls: some View {
@@ -441,6 +448,23 @@ extension Profile: nonisolated Identifiable {}
 extension Profile: LauncherProfile {}
 
 enum SeedData {
+    /// GitHub has two releases newer than the pinned Mega Man X, as samples for the self-test and the snapshots.
+    static func offerEngineUpdate(model: AppModel) {
+        let day = Date(timeIntervalSince1970: 1_798_000_000)
+        model.recipeUpdateCache.set(RecipeUpdateCheck.GameSnapshot(
+            game: .x1, recipeVersion: BuildRecipe.x1.version, pinnedCommit: BuildRecipe.x1.commit,
+            engine: EngineUpdateState(
+                pinnedCommit: BuildRecipe.x1.commit,
+                update: EngineUpdate(tag: "v2.4.21", commit: String(repeating: "c", count: 40), published: day),
+                releases: [
+                    VersionChanges(tag: "v2.4.21", published: day, notes: "## Controls\n- Sample change to a control.\n- Another sample change."),
+                    VersionChanges(tag: "v2.4.20", published: day.addingTimeInterval(-86_400), notes: "- Sample fix to the display."),
+                    VersionChanges(tag: BuildRecipe.x1.release, notes: "- Already installed."),
+                ]
+            )
+        ))
+    }
+
     static func addIfRequested(model: AppModel) {
         guard TestRun.isSeeded() else { return }
 

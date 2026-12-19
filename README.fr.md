@@ -8,6 +8,7 @@ Un lanceur natif pour Mac Apple Silicon qui compile les recompilations statiques
 
 - **Vérifie vos ROM sur place** (`.sfc`, `.smc`, `.zip` ou `.7z`) pour *Mega Man X* (USA Rev 1), *Mega Man X2* (USA) et *Mega Man X3* (USA), sans jamais les copier ni les envoyer.
 - **Compile nativement sur Apple Silicon** à partir de commits épinglés, avec les outils de ligne de commande d’Apple et des outils isolés (sans Homebrew).
+- **Met les jeux à jour** : signale chaque nouvelle version d’un portage sur GitHub, montre les nouveautés et recompile votre profil en un clic, en gardant sauvegardes, réglages et mods.
 - **Profils et sauvegardes** : gérez plusieurs profils par jeu avec `config.ini`, `mmx-password.srm`, états de sauvegarde et copies de sécurité automatiques.
 - **ROM donneuses pour les mods de X1** : vos ROM X2 et X3 vérifiées alimentent automatiquement les mods Zero, Saber Zero, Coop et armes/armures X2/X3 dans X1.
 

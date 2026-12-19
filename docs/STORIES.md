@@ -130,3 +130,17 @@ Depends: S-001, S-013
 Acceptance:
 - [manual] `tools/release.sh 0.1.0 --check` passes with Sparkle key, Developer ID, and `ares-notary`.
 Status: done
+
+## M4 Engine updates (0.5.0)
+
+### S-030 Update a profile to the newest upstream release
+As the player, I see on a game's Play page when its project published a new release, read what changed, and update my profile in one click, without waiting for a new version of the launcher.
+Screens: play-x1, play-x2, play-x3, settings-updates
+Depends: S-020
+Acceptance:
+- [unit] A release is offered only when it is ahead of the pinned commit (X3's last release is older than its pin), and never to a profile that has it or a newer one.
+- [unit] Rebuild keeps a profile on its own release when that is newer than the pinned recipe.
+- [self] A newer release is offered with the notes since the profile's, and Try Again never builds a second profile.
+- [live] With the pin at v2.4.17, the check finds v2.4.19 on GitHub and builds it.
+- [snap] The update banner renders in light and dark mode.
+Status: done

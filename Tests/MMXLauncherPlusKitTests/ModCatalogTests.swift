@@ -107,4 +107,13 @@ struct ModCatalogTests {
         #expect(reloaded[zero.key]?.enabled == true)
         #expect(reloaded[zero.key]?.values["behavior"] == "saber")
     }
+
+    @Test("A saved choice the new version removed goes back to the default")
+    func removedChoice() throws {
+        let catalog = ModCatalog.builtIn(for: .x1)
+        let zero = try #require(catalog.first { $0.id == "zero" })
+        let saved = [zero.key: ModCatalog.FeatureState(enabled: true, values: ["behavior": "modern", "start": "zero"])]
+        let kept = ModCatalog.droppingRemovedChoices(from: saved, catalog: catalog)
+        #expect(kept[zero.key] == ModCatalog.FeatureState(enabled: true, values: ["start": "zero"]))
+    }
 }

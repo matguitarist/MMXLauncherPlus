@@ -8,12 +8,13 @@ struct GameBuilderTests {
     @Test("BuildRecipe.current returns pinned recipes for X1, X2, and X3")
     func currentRecipes() throws {
         let x1 = try #require(BuildRecipe.current(for: .x1))
-        #expect(x1.version == "2026.12.12.1")
+        #expect(x1.version == "2026.12.19.1")
+        #expect(x1.release == "v2.4.19")
         #expect(x1.game == .x1)
         #expect(x1.repoURL == "https://github.com/mstan/MegaManXSNESRecomp.git")
-        #expect(x1.commit == "d12988c97fea44dfca6293792679be0a9d87afbc")
-        #expect(x1.snesrecompCommit == "af3c34538dcd59c0c690fac1a7f97945c1d7915a")
-        #expect(x1.recompUICommit == "5faf8cddbc67d370453f8783d52b4cd438c08dd4")
+        #expect(x1.commit == "fe7dc88e64e8cb5f98d3e069efd9698d0255f745")
+        #expect(x1.snesrecompCommit == "60d8b0d816c3218528d26f62613ddcc0acc99732")
+        #expect(x1.recompUICommit == "78206efd99cda2f9e1345377c4e5421dfdc61906")
         #expect(x1.executable == "MegaManXSNESRecomp")
 
         let x2 = try #require(BuildRecipe.current(for: .x2))
@@ -179,5 +180,19 @@ struct GameBuilderTests {
         // Calling again is idempotent.
         try GameBuilder.linkAnalyzerTargetDirectory(sourceDir: sourceDir, cacheDir: cacheDir)
         #expect(try fm.destinationOfSymbolicLink(atPath: targetLink.path) == expectedTarget.path)
+    }
+
+    @Test("A finished build deletes the same game's other sources, never another game's")
+    func removesOtherSources() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "mmx-sources-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: root) }
+        let sources = root.appending(path: "Sources", directoryHint: .isDirectory)
+        for name in [BuildRecipe.x1.folderName, "x1-2026.12.12.1", "x1-v2.4.18", "x2-2026.12.13.1"] {
+            try fm.createDirectory(at: sources.appending(path: name), withIntermediateDirectories: true)
+        }
+        let tools = BuildTools.PreparedTools(cmake: root, ninja: root, python: root, cargo: root, toolsRoot: root)
+        GameBuilder(recipe: .x1, buildRoot: root, tools: tools).removeOtherSources()
+        #expect(try fm.contentsOfDirectory(atPath: sources.path).sorted() == [BuildRecipe.x1.folderName, "x2-2026.12.13.1"].sorted())
     }
 }

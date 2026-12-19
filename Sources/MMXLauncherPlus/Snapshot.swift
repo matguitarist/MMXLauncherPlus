@@ -107,6 +107,20 @@ enum Snapshot {
                 )
             }
 
+            // S-030 A newer upstream release on the Play page and in Settings
+            let checked = model.recipeUpdateCache
+            await run.shoot(
+                "play-engine-update",
+                in: "states",
+                settle: .seconds(0.8),
+                show: {
+                    model.sidebar = .x1
+                    model.forceWelcome = false
+                    SeedData.offerEngineUpdate(model: model)
+                },
+                hide: { model.recipeUpdateCache = checked }
+            )
+
             // S-005 Running state on Play page
             await run.shoot(
                 "play-running",

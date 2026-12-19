@@ -259,10 +259,15 @@ struct UpdateSettings: View {
                 }
             }
             LabeledContent(recipeCheckedNote) {
-                Button(model.checkingRecipes ? String(localized: "Checking…") : String(localized: "Check Recipes")) {
+                Button(model.checkingRecipes ? String(localized: "Checking…") : String(localized: "Check Now")) {
                     Task { await model.checkForRecipeUpdates(force: true) }
                 }
                 .disabled(model.checkingRecipes)
+            }
+            if let error = model.recipeCheckError {
+                Text("Couldn’t look for updates: \(error)")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
             if let message = model.recipeCheckMessage {
                 Text(message)
@@ -270,9 +275,9 @@ struct UpdateSettings: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Build Recipes")
+            Text("Game Versions")
         } footer: {
-            Text("Checked once a day. Rebuilding an outdated profile updates the game executable while keeping your saves, config.ini, and mods.")
+            Text("Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM and keeps your saves, settings, and mods.")
         }
     }
 
@@ -290,11 +295,10 @@ struct UpdateSettings: View {
         guard let recipe = BuildRecipe.current(for: game) else {
             return String(localized: "Unavailable")
         }
-        let outdated = model.profiles(for: game).contains { model.availableRecipeUpdate(for: $0) != nil }
-        if outdated {
-            return String(localized: "\(recipe.version) · Rebuild available")
+        if let newer = model.recipeUpdateCache.snapshot(for: game)?.engine?.update(installedTag: nil, pinnedCommit: recipe.commit) {
+            return String(localized: "\(recipe.release) tested · \(newer.tag) available")
         }
-        return recipe.version
+        return String(localized: "\(recipe.release) tested")
     }
 
     private var recipeCheckedNote: String {

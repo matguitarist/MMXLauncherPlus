@@ -165,7 +165,7 @@ struct ModsSheet: View {
     private func loadMods() {
         catalog = ModCatalog.load(from: profile.gameFolder, game: profile.game)
         let stateFile = ModState.file(in: profile.gameFolder)
-        selections = ModCatalog.readState(from: stateFile)
+        selections = ModCatalog.droppingRemovedChoices(from: ModCatalog.readState(from: stateFile), catalog: catalog)
     }
 
     private func toggle(_ feature: ModCatalog.Feature, to enabled: Bool) {

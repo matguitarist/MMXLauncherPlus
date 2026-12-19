@@ -191,12 +191,21 @@ public enum ModCatalog {
                             featureID: "zero",
                             id: "behavior",
                             label: "Zero behavior",
-                            defaultValue: "x3",
+                            defaultValue: "x1",
                             choices: [
                                 Choice(value: "x3", label: "X3 Behavior"),
-                                Choice(value: "modern", label: "Modern"),
                                 Choice(value: "saber", label: "Saber Zero"),
                                 Choice(value: "x1", label: "X1 Zero (Project Zero)"),
+                            ]
+                        ),
+                        Option(
+                            featureID: "zero",
+                            id: "purple_charge",
+                            label: "Purple charge",
+                            defaultValue: "half_full",
+                            choices: [
+                                Choice(value: "half_full", label: "Half then full (X3)"),
+                                Choice(value: "two_full", label: "Two full shots"),
                             ]
                         ),
                     ],
@@ -229,12 +238,21 @@ public enum ModCatalog {
                             featureID: "coop",
                             id: "behavior",
                             label: "Zero behavior",
-                            defaultValue: "x3",
+                            defaultValue: "x1",
                             choices: [
                                 Choice(value: "x3", label: "X3 Behavior"),
-                                Choice(value: "modern", label: "Modern"),
                                 Choice(value: "saber", label: "Saber Zero"),
                                 Choice(value: "x1", label: "X1 Zero (Project Zero)"),
+                            ]
+                        ),
+                        Option(
+                            featureID: "coop",
+                            id: "purple_charge",
+                            label: "Purple charge",
+                            defaultValue: "half_full",
+                            choices: [
+                                Choice(value: "half_full", label: "Half then full (X3)"),
+                                Choice(value: "two_full", label: "Two full shots"),
                             ]
                         ),
                         Option(
@@ -412,6 +430,23 @@ public enum ModCatalog {
             }
         }
         return disabled
+    }
+
+    /// `selections` without option values the catalog no longer has, so the option shows its default again
+    /// ("modern" Zero was removed in Mega Man X 2.4.19).
+    public static func droppingRemovedChoices(
+        from selections: [FeatureKey: FeatureState],
+        catalog: [Feature]
+    ) -> [FeatureKey: FeatureState] {
+        var result = selections
+        for feature in catalog {
+            for option in feature.options where !option.choices.isEmpty {
+                if let value = result[feature.key]?.values[option.id], !option.choices.contains(where: { $0.value == value }) {
+                    result[feature.key]?.values[option.id] = nil
+                }
+            }
+        }
+        return result
     }
 
     /// Returns any donor games (`Game.x2` / `Game.x3`) needed by `feature` that are not in `verifiedGames`.

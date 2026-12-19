@@ -25,17 +25,21 @@ public enum ProfileBuilder {
         public var version: String
         public var installedAt: Date
         public var romSHA256: String
+        /// The upstream commit it was built from, so Rebuild can build the same sources. Nil in older profiles.
+        public var commit: String?
 
         public init(
             game: Game,
             version: String,
             installedAt: Date = .now,
-            romSHA256: String = ""
+            romSHA256: String = "",
+            commit: String? = nil
         ) {
             self.game = game
             self.version = version
             self.installedAt = installedAt
             self.romSHA256 = romSHA256
+            self.commit = commit
         }
 
         public static func read(from profileDir: URL) -> Info? {

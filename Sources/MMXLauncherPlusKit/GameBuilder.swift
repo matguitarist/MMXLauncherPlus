@@ -227,18 +227,31 @@ public struct GameBuilder: Sendable {
         try Self.checkArchitecture(binary: builtBinary)
 
         do {
-            return try Self.stageBuiltGame(
+            let built = try Self.stageBuiltGame(
                 recipe: recipe,
                 sourceDir: sourceDirectory,
                 buildDir: buildDir,
                 into: stagingDir
             )
+            removeOtherSources()
+            return built
         } catch let failure as Failure {
             try? fm.removeItem(at: stagingDir)
             throw failure
         } catch {
             try? fm.removeItem(at: stagingDir)
             throw Failure.stagingFailed(error.localizedDescription)
+        }
+    }
+
+    /// Deletes this game's sources for other versions, about 150 MB each, once a build succeeded.
+    /// Building one of those versions again fetches them again.
+    func removeOtherSources() {
+        let fm = FileManager.default
+        let folder = sourceDirectory.deletingLastPathComponent()
+        for item in (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
+        where item.hasPrefix("\(recipe.game.rawValue)-") && item != recipe.folderName {
+            try? fm.removeItem(at: folder.appending(path: item))
         }
     }
 
@@ -528,16 +541,24 @@ public struct GameBuilder: Sendable {
 
     private func verifyPinnedCommits() throws {
         try verifyHeadCommit(at: sourceDirectory, expected: recipe.commit, label: recipe.game.repo)
-        try verifyHeadCommit(
-            at: sourceDirectory.appending(path: "snesrecomp", directoryHint: .isDirectory),
-            expected: recipe.snesrecompCommit,
-            label: "snesrecomp"
+        for (name, pinned) in [("snesrecomp", recipe.snesrecompCommit), ("recomp-ui", recipe.recompUICommit)] {
+            try verifyHeadCommit(
+                at: sourceDirectory.appending(path: name, directoryHint: .isDirectory),
+                expected: try pinned ?? recordedCommit(ofSubmodule: name),
+                label: name
+            )
+        }
+    }
+
+    /// The commit the checked-out sources record for a submodule, for a release the launcher doesn't pin.
+    private func recordedCommit(ofSubmodule name: String) throws -> String {
+        let output = try Shell.runSync(
+            "/usr/bin/git",
+            ["-C", sourceDirectory.path, "rev-parse", "HEAD:\(name)"],
+            options: Shell.Options(timeout: .seconds(20))
         )
-        try verifyHeadCommit(
-            at: sourceDirectory.appending(path: "recomp-ui", directoryHint: .isDirectory),
-            expected: recipe.recompUICommit,
-            label: "recomp-ui"
-        )
+        guard output.succeeded else { throw Failure.fetchFailed(output.text) }
+        return output.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func verifyHeadCommit(at directory: URL, expected: String, label: String) throws {

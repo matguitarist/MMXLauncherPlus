@@ -33,6 +33,9 @@ Shared rules for how every project is laid out and named:
   uses standalone Python + Pillow 12.3.0 at build time.
 - **Per-profile isolation.** Each profile owns `<DataFolder>/Profiles/<uuid>/game/` with `config.ini`,
   `mmx-password.srm` (+ `.bak`), `saves/`, `mods/preloaded/`, `cache/`, and `logs/`.
+- **Two kinds of update.** A newer pinned recipe (`BuildRecipe`, number `2026.12.19.1`, tested here) is offered first; then an
+  upstream release ahead of the pinned commit (`LauncherKit.EngineUpdateCheck`, the version is its tag, `v2.4.20`).
+  When moving a pin, set `release` too and add the old recipe number to `BuildRecipe.release(ofVersion:game:)`.
 - **PolyForm Noncommercial 1.0.0.** Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, and
   `snesrecomp` are licensed under PolyForm Noncommercial 1.0.0; `MMXLauncherPlus` is MIT and ships no ROMs,
   generated C, or copyrighted assets.

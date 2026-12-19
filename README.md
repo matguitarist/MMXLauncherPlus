@@ -8,6 +8,7 @@ A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mst
 
 - **Verifies your ROMs in place** (`.sfc`, `.smc`, `.zip`, or `.7z`) for *Mega Man X* (USA Rev 1), *Mega Man X2* (USA), and *Mega Man X3* (USA) without copying or uploading them.
 - **Builds natively on Apple silicon** from pinned upstream commits using Apple’s Command Line Tools and isolated build tools (no Homebrew required).
+- **Updates the games**: says when a port has a new release on GitHub, shows what changed, and rebuilds your profile with it in one click, keeping saves, settings, and mods.
 - **Profiles & saves**: keep separate profiles per game with isolated `config.ini`, `mmx-password.srm`, save states, and automatic save backups.
 - **Donor ROMs for X1 mods**: verified X2 and X3 ROMs wire into X1’s Zero, Saber Zero, Co-op, and X2/X3 Weapons & Armor mods automatically.
 

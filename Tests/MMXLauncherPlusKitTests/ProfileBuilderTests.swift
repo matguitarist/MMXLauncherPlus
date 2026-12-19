@@ -55,6 +55,7 @@ struct ProfileBuilderTests {
 
         let recipe = BuildRecipe(
             version: version,
+            release: version,
             game: .x1,
             repoURL: BuildRecipe.x1.repoURL,
             commit: BuildRecipe.x1.commit,

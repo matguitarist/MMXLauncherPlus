@@ -107,6 +107,26 @@
         }
       }
     },
+    "%@ tested": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ testée"
+          }
+        }
+      }
+    },
+    "%@ tested · %@ available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ testée · %2$@ disponible"
+          }
+        }
+      }
+    },
     "%@ verified": {
       "localizations": {
         "fr": {
@@ -133,16 +153,6 @@
         }
       }
     },
-    "%@ · Rebuild available": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · Reconstruction disponible"
-          }
-        }
-      }
-    },
     "%lld of %lld": {
       "localizations": {
         "fr": {
@@ -159,16 +169,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld sur %2$lld fichiers"
-          }
-        }
-      }
-    },
-    "%lld profile(s) can be rebuilt with a newer recipe.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld profil(s) peuvent être reconstruits avec une nouvelle recette."
           }
         }
       }
@@ -293,12 +293,12 @@
         }
       }
     },
-    "All profiles use the latest tested build recipes.": {
+    "All profiles have the latest version.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les profils utilisent les dernières recettes de compilation testées."
+            "value": "Tous les profils ont la dernière version."
           }
         }
       }
@@ -503,16 +503,6 @@
         }
       }
     },
-    "Build Recipes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recettes de compilation"
-          }
-        }
-      }
-    },
     "Build a new Mega Man X profile": {
       "localizations": {
         "fr": {
@@ -613,12 +603,12 @@
         }
       }
     },
-    "Check Recipes": {
+    "Check for Game Updates": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier les recettes"
+            "value": "Rechercher des mises à jour des jeux"
           }
         }
       }
@@ -639,16 +629,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher les mises à jour automatiquement"
-          }
-        }
-      }
-    },
-    "Checked once a day. Rebuilding an outdated profile updates the game executable while keeping your saves, config.ini, and mods.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification quotidienne. Reconstruire un profil obsolète met à jour l’exécutable du jeu tout en conservant vos sauvegardes, config.ini et mods."
           }
         }
       }
@@ -889,6 +869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "copie"
+          }
+        }
+      }
+    },
+    "Couldn’t look for updates: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de rechercher les mises à jour : %@"
           }
         }
       }
@@ -1349,6 +1339,16 @@
         }
       }
     },
+    "Game Versions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versions des jeux"
+          }
+        }
+      }
+    },
     "Gamepad Mapping": {
       "localizations": {
         "fr": {
@@ -1671,6 +1671,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifie une fois par jour s’il existe une nouvelle version sur GitHub. Dernière vérification %@."
+          }
+        }
+      }
+    },
+    "Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM and keeps your saves, settings, and mods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche une fois par jour les nouvelles versions sur GitHub. Mettre à jour un profil recompile le jeu à partir de votre ROM et conserve vos sauvegardes, vos réglages et vos mods."
           }
         }
       }
@@ -2201,6 +2211,16 @@
         }
       }
     },
+    "Profiles with an update: %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profils avec une mise à jour : %lld"
+          }
+        }
+      }
+    },
     "Profiles with their saves and logs. Moving copies them, checks the copy, then deletes the old folder.": {
       "localizations": {
         "fr": {
@@ -2237,6 +2257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quittez le jeu pour déplacer le dossier de données."
+          }
+        }
+      }
+    },
+    "Quit the game to update": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez le jeu pour mettre à jour"
           }
         }
       }
@@ -3419,6 +3449,16 @@
         }
       }
     },
+    "Update to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour vers %@"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "fr": {
@@ -3537,6 +3577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Wait for the build to finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez la fin de la compilation"
           }
         }
       }
