@@ -12,7 +12,7 @@ public enum ModState {
             .appending(path: "state.toml")
     }
 
-    /// Reads all `[[shared_resource]]` entries (`key` -> `path`) from `url`.
+    /// Reads all `[[shared_resource]]` entries (`id` -> `path`) from `url`.
     /// Returns an empty dictionary when the file does not exist or cannot be read.
     public static func sharedResources(in url: URL) -> [String: String] {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
@@ -21,7 +21,7 @@ public enum ModState {
         return sharedResources(in: text)
     }
 
-    /// Parses all `[[shared_resource]]` entries (`key` -> `path`) from TOML `text`.
+    /// Parses all `[[shared_resource]]` entries (`id` -> `path`) from TOML `text`.
     public static func sharedResources(in text: String) -> [String: String] {
         let parsed = parse(text)
         var result: [String: String] = [:]
@@ -106,6 +106,9 @@ public enum ModState {
                 }
                 handledKeys.insert(key)
                 let escapedPath = escapeTOMLString(newPath)
+                if block.usesOldKeyName, let keyLine = block.keyLine {
+                    replacements[keyLine] = "\(block.keyIndent)id = \"\(escapeTOMLString(key))\""
+                }
                 if let pathLine = block.pathLine {
                     replacements[pathLine] = "\(block.pathIndent)path = \"\(escapedPath)\"\(block.pathTrailing)"
                 } else {
@@ -141,7 +144,7 @@ public enum ModState {
                     resultLines.append("")
                 }
                 resultLines.append("[[shared_resource]]")
-                resultLines.append("key = \"\(escapeTOMLString(key))\"")
+                resultLines.append("id = \"\(escapeTOMLString(key))\"")
                 resultLines.append("path = \"\(escapeTOMLString(path))\"")
             }
         }
@@ -191,6 +194,8 @@ public enum ModState {
         var endLine: Int
         var key: String?
         var keyLine: Int?
+        /// Launchers up to 0.4.0 wrote `key`, which the game never read.
+        var usesOldKeyName = false
         var keyIndent: String = ""
         var path: String?
         var pathLine: Int?
@@ -242,9 +247,10 @@ public enum ModState {
 
             if var block = activeBlock, !trimmed.isEmpty, !trimmed.hasPrefix("#") {
                 if let assignment = parseKeyValueAssignment(line) {
-                    if assignment.key == "key", let parsed = parseTOMLString(assignment.rawValue) {
+                    if assignment.key == "id" || assignment.key == "key", let parsed = parseTOMLString(assignment.rawValue) {
                         block.key = parsed.value
                         block.keyLine = index
+                        block.usesOldKeyName = assignment.key == "key"
                         block.keyIndent = assignment.indent
                     } else if assignment.key == "path", let parsed = parseTOMLString(assignment.rawValue) {
                         block.path = parsed.value

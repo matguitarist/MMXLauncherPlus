@@ -52,6 +52,7 @@ Tested on Apple Silicon (macOS 26, AppleClang 21, `CMAKE_IGNORE_PREFIX_PATH="/op
 How donor ROMs work `[K]` (`docs/mod-source-roms.md`):
 - X3 Zero, Modern Zero, Saber Zero, Co-op, X3 Weapons, and X3 Armor share `shared_key = "megaman-x.source.x3"`.
 - X2 Weapons and X2 Armor share `shared_key = "megaman-x.source.x2"`.
+- Mod state stores each path as `[[shared_resource]]` with `id` and `path` (not `key`) `[V]` (`mod_runtime.cpp`, `save_state`).
 - Both accept plain `.sfc`/`.smc` with or without a 512-byte copier header (stripped before SHA-256 verification).
 - At activation, `src/mmx_source_assets.cpp` extracts private caches into `cache/mmx-source/` beside the executable — no developer caches or ROM bytes are ever distributed.
 - **Architectural win**: Storing `RomSource` records keyed by `Game` (`.x1`, `.x2`, `.x3`) from day one lets X1 mods immediately use the player's verified X2/X3 ROMs in M1, and lets M2 unlock building and playing X2 and X3 with zero data model migration.

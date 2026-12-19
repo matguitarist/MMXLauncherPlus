@@ -99,7 +99,7 @@ extension SelfTest {
             await checkProfilesLaunchReportAndBackups(model: model)
             await checkDonorROMWiringAndCleanup(model: model)
             await checkRecipeUpdateAndRebuildBanner(model: model)
-            await checkLiveX1Build()
+            await checkLiveX1Build(model: model)
         }
     }
 
@@ -182,7 +182,7 @@ extension SelfTest {
                   && x3?.executable == "MegaManX3SNESRecomp")
     }
 
-    private static func checkLiveX1Build() async {
+    private static func checkLiveX1Build(model: AppModel) async {
         let env = ProcessInfo.processInfo.environment
         guard let romPath = env["MMX_X1_ROM_PATH"], !romPath.isEmpty else {
             skip("live Mega Man X build: set MMX_X1_ROM_PATH and APP_SELFTEST_BUILD=1")
@@ -260,10 +260,72 @@ extension SelfTest {
                   workLeftovers.isEmpty && romLeftovers.isEmpty,
                   "Work=\(workLeftovers.count) RunROM=\(romLeftovers.count)")
 
+            await checkModsAcceptDonorROMs(model: model, built: built, x1: verified, env: env)
+
             print("[SelfTest/LiveBuild] completed in \(elapsed)\n\(otoolText.trimmingCharacters(in: .whitespacesAndNewlines))")
         } catch {
             check("live Mega Man X build succeeded", false, "\(error)")
         }
+    }
+
+    /// The real game with the mods that need X2 and X3 turned on: only the game can say it found the ROMs.
+    private static func checkModsAcceptDonorROMs(model: AppModel, built: GameBuilder.BuiltGame, x1: ROMCheck.VerifiedROM, env: [String: String]) async {
+        guard let x2Path = env["MMX_X2_ROM_PATH"], let x3Path = env["MMX_X3_ROM_PATH"] else {
+            skip("X1 mods with the real X2 and X3 ROMs: set MMX_X2_ROM_PATH and MMX_X3_ROM_PATH")
+            return
+        }
+        let profile = Profile(name: "Donor Mods", gameVersion: BuildRecipe.x1.version, game: .x1)
+        defer {
+            try? FileManager.default.removeItem(at: profile.folder)
+            try? model.context.delete(model: Profile.self)
+            try? model.context.delete(model: RomSource.self)
+            try? model.context.save()
+            model.lastGameFailure = nil
+            model.playFailure = nil
+            model.selection = nil
+        }
+        do throws(any Error) {
+            let x2 = try await ROMCheck.verify(url: URL(fileURLWithPath: x2Path), expectedGame: .x2)
+            let x3 = try await ROMCheck.verify(url: URL(fileURLWithPath: x3Path), expectedGame: .x3)
+            for rom in [x1, x2, x3] {
+                model.context.insert(RomSource(game: rom.game, url: rom.url, kind: RomSourceKind(rom.kind), member: rom.member, sha256: rom.sha256))
+            }
+            _ = try ProfileBuilder.install(built: built, into: profile.folder)
+            model.context.insert(profile)
+            try model.context.save()
+            model.selection = profile.uuid
+
+            let stateURL = ModState.file(in: profile.gameFolder)
+            let catalog = ModCatalog.builtIn(for: .x1)
+            var selections: [ModCatalog.FeatureKey: ModCatalog.FeatureState] = [:]
+            for feature in catalog where ["megaman-x.armor", "megaman-x.weapons.x2", "megaman-x.weapons.x3"].contains(feature.packageID) {
+                ModCatalog.toggling(feature, enabled: true, in: catalog, selections: &selections)
+            }
+            let existing = (try? String(contentsOf: stateURL, encoding: .utf8)) ?? ""
+            try Data(ModCatalog.updatingState(selections, catalog: catalog, in: existing).utf8).write(to: stateURL)
+        } catch {
+            check("a profile with the X2 and X3 mods is ready", false, "\(error)")
+            return
+        }
+
+        await model.play()
+        try? await Task.sleep(for: .seconds(12))
+        let stillRunning = model.isPlaying
+        let playFailure = model.playFailure
+        model.stopGame()
+        for _ in 0..<100 where model.isPlaying { try? await Task.sleep(for: .milliseconds(50)) }
+
+        let logs = profile.gameFolder.appending(path: "logs", directoryHint: .isDirectory)
+        let text = ((try? FileManager.default.contentsOfDirectory(at: logs, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "log" }
+            .compactMap { try? String(contentsOf: $0, encoding: .utf8) }.joined()
+        let refusals = text.split(separator: "\n").filter { $0.contains("failed") || $0.contains("Select your") }
+        let extracted = (try? FileManager.default.contentsOfDirectory(atPath: profile.gameFolder.appending(path: "cache/mmx-source").path)) ?? []
+        check("the game takes the X2 and X3 ROMs for X armor and weapons",
+              stillRunning && text.contains("first frame simulated") && refusals.isEmpty
+                  && extracted.contains { $0.hasPrefix("x2-armor") },
+              "running=\(stillRunning) playFailure=\(String(describing: playFailure)) refusals=\(refusals) extracted=\(extracted) log=\(text.prefix(3000))")
+        print("[SelfTest/DonorMods] \(extracted.sorted())")
     }
 
     private static func checkBuildTools() {

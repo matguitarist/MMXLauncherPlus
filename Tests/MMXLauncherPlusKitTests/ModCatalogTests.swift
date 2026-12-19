@@ -83,8 +83,8 @@ struct ModCatalogTests {
         #expect(ModCatalog.missingDonorGames(for: zero, values: ["behavior": "x1"], verifiedGames: [.x1]).isEmpty)
         #expect(ModCatalog.missingDonorGames(for: zero, values: ["behavior": "saber"], verifiedGames: [.x1, .x3]).isEmpty)
 
-        #expect(ModCatalog.missingDonorGames(for: armor, values: ["donor": "x2"], verifiedGames: [.x1]) == [.x2])
-        #expect(ModCatalog.missingDonorGames(for: armor, values: ["donor": "x3"], verifiedGames: [.x1, .x2]) == [.x3])
+        #expect(ModCatalog.missingDonorGames(for: armor, values: ["game": "x2"], verifiedGames: [.x1]) == [.x2])
+        #expect(ModCatalog.missingDonorGames(for: armor, values: ["game": "x3"], verifiedGames: [.x1, .x2]) == [.x3])
     }
 
     @Test("Writing feature selections to state.toml preserves [[shared_resource]] entries")

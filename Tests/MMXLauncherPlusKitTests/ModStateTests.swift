@@ -31,8 +31,8 @@ struct ModStateTests {
 
         let text = try String(contentsOf: url, encoding: .utf8)
         #expect(text.contains("[[shared_resource]]"))
-        #expect(text.contains("key = \"megaman-x.source.x2\""))
-        #expect(text.contains("key = \"megaman-x.source.x3\""))
+        #expect(text.contains("id = \"megaman-x.source.x2\""))
+        #expect(text.contains("id = \"megaman-x.source.x3\""))
 
         let read = ModState.sharedResources(in: url)
         #expect(read == [
@@ -231,5 +231,30 @@ struct ModStateTests {
 
         #expect(ModState.sharedResources(in: stateURL)["megaman-x.source.x2"] == nil)
         #expect(!fm.fileExists(atPath: crashedDir.path))
+    }
+
+    /// The game's own file, as `save_state` in snesrecomp's `mod_runtime.cpp` writes it. It reads only `id`.
+    @Test("Donor entries use the game's own spelling, and an older launcher's `key` becomes `id`")
+    func usesTheGamesFormat() {
+        let game = """
+        format_version = 1
+
+        [[shared_resource]]
+        id = "megaman-x.source.x3"
+        path = "/ROMs/mmx3.sfc"
+
+        [[package]]
+        id = "megaman-x.armor"
+        version = "0.1.0"
+
+        """
+        #expect(ModState.sharedResources(in: game) == ["megaman-x.source.x3": "/ROMs/mmx3.sfc"])
+        let moved = ModState.updatingSharedResources(["megaman-x.source.x3": "/new/mmx3.sfc"], in: game)
+        #expect(moved == game.replacingOccurrences(of: "/ROMs/mmx3.sfc", with: "/new/mmx3.sfc"))
+
+        let old = "[[shared_resource]]\nkey = \"megaman-x.source.x2\"\npath = \"/ROMs/mmx2.sfc\"\n"
+        #expect(ModState.sharedResources(in: old) == ["megaman-x.source.x2": "/ROMs/mmx2.sfc"])
+        #expect(ModState.updatingSharedResources(["megaman-x.source.x2": "/ROMs/mmx2.sfc"], in: old)
+            == "[[shared_resource]]\nid = \"megaman-x.source.x2\"\npath = \"/ROMs/mmx2.sfc\"\n")
     }
 }

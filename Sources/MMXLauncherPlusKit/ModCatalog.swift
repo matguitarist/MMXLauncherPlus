@@ -286,14 +286,14 @@ public enum ModCatalog {
                 ),
                 Feature(
                     packageID: "megaman-x.weapons.x2",
-                    id: "x2-weapons",
+                    id: "weapons",
                     name: "Mega Man X2 Weapons",
                     description: "All eight X2 boss weapons and charged attacks.",
                     group: "Gameplay",
                     defaultEnabled: false,
                     resources: [
                         Resource(
-                            featureID: "x2-weapons",
+                            featureID: "weapons",
                             id: "x2-rom",
                             label: "Mega Man X2 ROM",
                             sharedKey: "megaman-x.source.x2",
@@ -303,14 +303,14 @@ public enum ModCatalog {
                 ),
                 Feature(
                     packageID: "megaman-x.weapons.x3",
-                    id: "x3-weapons",
+                    id: "weapons",
                     name: "Mega Man X3 Weapons",
                     description: "All eight X3 boss weapons and charged attacks.",
                     group: "Gameplay",
                     defaultEnabled: false,
                     resources: [
                         Resource(
-                            featureID: "x3-weapons",
+                            featureID: "weapons",
                             id: "x3-rom",
                             label: "Mega Man X3 ROM",
                             sharedKey: "megaman-x.source.x3",
@@ -328,7 +328,7 @@ public enum ModCatalog {
                     options: [
                         Option(
                             featureID: "armor",
-                            id: "donor",
+                            id: "game",
                             label: "Armor",
                             defaultValue: "x2",
                             choices: [
@@ -459,7 +459,7 @@ public enum ModCatalog {
     ) -> [Game] {
         var needed: [Game] = []
         let behavior = values["behavior"] ?? feature.options.first(where: { $0.id == "behavior" })?.defaultValue
-        let armorDonor = values["donor"] ?? feature.options.first(where: { $0.id == "donor" })?.defaultValue
+        let armorDonor = values["game"] ?? feature.options.first(where: { $0.id == "game" })?.defaultValue
 
         for resource in feature.resources {
             guard let sharedKey = resource.sharedKey else { continue }
