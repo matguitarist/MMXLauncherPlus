@@ -104,7 +104,7 @@ struct GameArtSection: View {
         } header: {
             Text("Game Art")
         } footer: {
-            Text("Box art, logos, fan art, and manuals from your emulation front-end’s SNES media folder, such as ~/Emulation/Media/snes or ES-DE. They are read in place and never copied.")
+            Text("Box art, logos, fan art, and manuals from your emulation front-end’s SNES and PlayStation media folders, such as ~/Emulation/Media/snes or ES-DE. They are read in place and never copied.")
         }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { model.artFolder = url }

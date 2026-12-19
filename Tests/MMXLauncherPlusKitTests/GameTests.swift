@@ -6,7 +6,7 @@ import Testing
 struct GameTests {
     @Test("Game.allCases covers the SNES Mega Man X trilogy in order")
     func gameAllCasesAndMetadata() {
-        #expect(Game.allCases == [.x1, .x2, .x3])
+        #expect(Game.allCases == [.x1, .x2, .x3, .x4, .x5, .x6])
 
         #expect(Game.x1.displayName == "Mega Man X")
         #expect(Game.x1.shortName == "X1")

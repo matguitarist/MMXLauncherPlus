@@ -123,6 +123,9 @@ struct MMXLauncherPlusApp: App {
                 Button("snesrecomp on GitHub") {
                     NSWorkspace.shared.open(Credits.snesrecomp)
                 }
+                Button("psxrecomp on GitHub") {
+                    NSWorkspace.shared.open(Credits.psxrecomp)
+                }
             }
         }
 
@@ -291,11 +294,12 @@ final class AppModel {
         welcomeStates[targetPage] = .checking(url.lastPathComponent)
         crossGameNotice = nil
 
+        let discs = DataFolder.discs
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<(ROMCheck.VerifiedROM, Data?), ROMCheck.Problem> in
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do throws(ROMCheck.Problem) {
-                let verified = try await ROMCheck.verify(url: url, expectedGame: targetPage)
+                let verified = try await ROMCheck.verify(url: url, expectedGame: targetPage, discs: discs)
                 let bookmark = RomSource.makeBookmark(for: url)
                 return .success((verified, bookmark))
             } catch {
@@ -320,6 +324,8 @@ final class AppModel {
         for old in (try? context.fetch(FetchDescriptor<RomSource>())) ?? [] where old.game == verified.game {
             context.delete(old)
         }
+        // A .cue or .bin plays where it is, so an earlier CHD's unpacked copy has no use left.
+        if verified.game.isDisc, verified.kind != .chd { DiscCheck.removeUnpacked(verified.game, in: DataFolder.discs) }
         context.insert(RomSource(rom: verified, bookmark: bookmark))
         try? context.save()
 
@@ -337,6 +343,7 @@ final class AppModel {
             context.delete(old)
         }
         try? context.save()
+        if game.isDisc { DiscCheck.removeUnpacked(game, in: DataFolder.discs) }
         welcomeStates[game] = .empty
         if crossGameNotice?.savedGame == game || crossGameNotice?.pageGame == game {
             crossGameNotice = nil

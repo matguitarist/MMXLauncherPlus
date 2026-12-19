@@ -59,7 +59,7 @@ struct ProfileBuilderTests {
             game: .x1,
             repoURL: BuildRecipe.x1.repoURL,
             commit: BuildRecipe.x1.commit,
-            snesrecompCommit: BuildRecipe.x1.snesrecompCommit,
+            engineCommit: BuildRecipe.x1.engineCommit,
             recompUICommit: BuildRecipe.x1.recompUICommit
         )
         return GameBuilder.BuiltGame(

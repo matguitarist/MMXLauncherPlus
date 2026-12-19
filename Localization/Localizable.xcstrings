@@ -87,6 +87,26 @@
         }
       }
     },
+    "%@ has its own menu for display, sound, controls, and mods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a son propre menu pour l’affichage, le son, les commandes et les mods."
+          }
+        }
+      }
+    },
+    "%@ keeps its own settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ garde ses propres réglages."
+          }
+        }
+      }
+    },
     "%@ not built yet": {
       "localizations": {
         "fr": {
@@ -179,6 +199,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld échantillons"
+          }
+        }
+      }
+    },
+    ".chd, .cue with its .bin, or .bin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".chd, .cue avec son .bin, ou .bin"
           }
         }
       }
@@ -393,6 +423,16 @@
         }
       }
     },
+    "Back up or restore this profile’s memory cards (⇧⌘B)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder ou restaurer les cartes mémoire de ce profil (⇧⌘B)"
+          }
+        }
+      }
+    },
     "Back up this profile’s password saves and save states to keep a copy you can restore.": {
       "localizations": {
         "fr": {
@@ -433,12 +473,12 @@
         }
       }
     },
-    "Box art, logos, fan art, and manuals from your emulation front-end’s SNES media folder, such as ~/Emulation/Media/snes or ES-DE. They are read in place and never copied.": {
+    "Box art, logos, fan art, and manuals from your emulation front-end’s SNES and PlayStation media folders, such as ~/Emulation/Media/snes or ES-DE. They are read in place and never copied.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jaquettes, logos, fan arts et manuels provenant du dossier média SNES de votre interface d’émulation, comme ~/Emulation/Media/snes ou ES-DE. Ils sont lus sur place et ne sont jamais copiés."
+            "value": "Jaquettes, logos, fan arts et manuels provenant des dossiers média SNES et PlayStation de votre interface d’émulation, comme ~/Emulation/Media/snes ou ES-DE. Ils sont lus sur place et ne sont jamais copiés."
           }
         }
       }
@@ -563,6 +603,16 @@
         }
       }
     },
+    "Change Disc…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de disque…"
+          }
+        }
+      }
+    },
     "Change ROM…": {
       "localizations": {
         "fr": {
@@ -653,6 +703,16 @@
         }
       }
     },
+    "Checking your disc… This can take half a minute.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de votre disque… Cela peut prendre une demi-minute."
+          }
+        }
+      }
+    },
     "Checking…": {
       "localizations": {
         "fr": {
@@ -669,6 +729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisir une autre…"
+          }
+        }
+      }
+    },
+    "Choose Disc…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un disque…"
           }
         }
       }
@@ -699,6 +769,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez d’abord une ROM vérifiée"
+          }
+        }
+      }
+    },
+    "Choose a verified disc first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’abord un disque vérifié"
           }
         }
       }
@@ -1003,6 +1083,26 @@
         }
       }
     },
+    "Disc Setup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuration du disque"
+          }
+        }
+      }
+    },
+    "Disc ready to build": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque prêt à compiler"
+          }
+        }
+      }
+    },
     "Dismiss notice": {
       "localizations": {
         "fr": {
@@ -1113,6 +1213,16 @@
         }
       }
     },
+    "Drop your %@ disc here, or choose it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez votre disque de %@ ici, ou choisissez-le."
+          }
+        }
+      }
+    },
     "Drop your %@ donor ROM here, or choose it.": {
       "localizations": {
         "fr": {
@@ -1215,6 +1325,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ROM sans en-tête attendue : %1$@ (%2$@). Votre ROM reste sur place et n’est jamais copiée de façon permanente."
+          }
+        }
+      }
+    },
+    "Expected: %@ (.chd, .cue with its .bin, or .bin). Your disc stays where it is. A CHD is also unpacked into the data folder, about 600 MB, so the game starts quickly.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendu : %@ (.chd, .cue avec son .bin, ou .bin). Votre disque reste où il est. Un CHD est aussi décompressé dans le dossier de données, environ 600 Mo, pour que le jeu démarre vite."
           }
         }
       }
@@ -1339,6 +1459,16 @@
         }
       }
     },
+    "Game Menu…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu du jeu…"
+          }
+        }
+      }
+    },
     "Game Versions": {
       "localizations": {
         "fr": {
@@ -1409,12 +1539,22 @@
         }
       }
     },
-    "Generating C from your ROM failed. Show Log has the details.": {
+    "Generating C from your disc": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La génération du C à partir de votre ROM a échoué. Afficher le journal donne les détails."
+            "value": "Génération du C à partir de votre disque"
+          }
+        }
+      }
+    },
+    "Generating C from your game failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La génération du C à partir de votre jeu a échoué. Les détails sont dans Afficher le journal."
           }
         }
       }
@@ -1505,6 +1645,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sauter"
+          }
+        }
+      }
+    },
+    "Keep Current Disc": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder le disque actuel"
           }
         }
       }
@@ -1675,12 +1825,12 @@
         }
       }
     },
-    "Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM and keeps your saves, settings, and mods.": {
+    "Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM or disc and keeps your saves, settings, and mods.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recherche une fois par jour les nouvelles versions sur GitHub. Mettre à jour un profil recompile le jeu à partir de votre ROM et conserve vos sauvegardes, vos réglages et vos mods."
+            "value": "Recherche une fois par jour les nouvelles versions sur GitHub. Mettre à jour un profil recompile le jeu à partir de votre ROM ou de votre disque et conserve vos sauvegardes, vos réglages et vos mods."
           }
         }
       }
@@ -1721,12 +1871,12 @@
         }
       }
     },
-    "MMX Launcher Plus is MIT-licensed and ships no ROMs, generated C code, or copyrighted Capcom assets. Upstream snesrecomp ports are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom.": {
+    "MMX Launcher Plus is MIT-licensed and ships no ROMs, discs, generated C code, or copyrighted Capcom assets. The ports are licensed under PolyForm Noncommercial 1.0.0, except MegaManX4Recomp (MIT). Unofficial project, not affiliated with Capcom.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MMX Launcher Plus est sous licence MIT et ne contient aucune ROM, aucun code C généré ni aucun fichier protégé par Capcom. Les portages snesrecomp en amont sont sous licence PolyForm Noncommercial 1.0.0. Projet non officiel, non affilié à Capcom."
+            "value": "MMX Launcher Plus est sous licence MIT et ne contient aucune ROM, aucun disque, aucun code C généré ni aucun fichier protégé par Capcom. Les portages sont sous licence PolyForm Noncommercial 1.0.0, sauf MegaManX4Recomp (MIT). Projet non officiel, non affilié à Capcom."
           }
         }
       }
@@ -2001,6 +2151,16 @@
         }
       }
     },
+    "Open the game’s own menu to change its display, sound, controls, mods, and memory cards": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le menu du jeu pour changer l’affichage, le son, les commandes, les mods et les cartes mémoire"
+          }
+        }
+      }
+    },
     "Other (%@)": {
       "localizations": {
         "fr": {
@@ -2097,6 +2257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouable dans le jalon 1"
+          }
+        }
+      }
+    },
+    "Played where it is": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lu là où il est"
           }
         }
       }
@@ -2231,6 +2401,16 @@
         }
       }
     },
+    "Progress since your last memory card save is lost.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La progression depuis votre dernière sauvegarde sur carte mémoire sera perdue."
+          }
+        }
+      }
+    },
     "Progress since your last password save or save state is lost.": {
       "localizations": {
         "fr": {
@@ -2351,6 +2531,16 @@
         }
       }
     },
+    "Rebuild this profile in place while keeping its memory cards, settings, and mods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler ce profil sur place en gardant ses cartes mémoire, ses réglages et ses mods"
+          }
+        }
+      }
+    },
     "Rebuild this profile in place while keeping saves, config.ini, and mods": {
       "localizations": {
         "fr": {
@@ -2367,6 +2557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recompilations"
+          }
+        }
+      }
+    },
+    "Remove Disc": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer le disque"
           }
         }
       }
@@ -2673,6 +2873,16 @@
         }
       }
     },
+    "Saved your %@ disc to its own page (%@ unchanged).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre disque de %1$@ a été enregistré sur sa propre page (%2$@ reste inchangé)."
+          }
+        }
+      }
+    },
     "Select": {
       "localizations": {
         "fr": {
@@ -2689,6 +2899,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configuration du profil"
+          }
+        }
+      }
+    },
+    "Settings are in the game’s menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages sont dans le menu du jeu"
           }
         }
       }
@@ -2763,12 +2983,12 @@
         }
       }
     },
-    "Shows each game’s achievements and what you’ve unlocked on its page. Your password is only sent to retroachievements.org to sign in; the token it returns is kept in the Keychain.": {
+    "Shows the achievements of Mega Man X, X2, and X3 and what you’ve unlocked on their pages. Your password is only sent to retroachievements.org to sign in; the token it returns is kept in the Keychain.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche les succès de chaque jeu et votre progression sur sa page. Votre mot de passe n’est envoyé qu’à retroachievements.org pour la connexion ; le jeton renvoyé est conservé dans le trousseau."
+            "value": "Affiche les succès de Mega Man X, X2 et X3 et votre progression sur leurs pages. Votre mot de passe n’est envoyé qu’à retroachievements.org pour la connexion ; le jeton renvoyé est conservé dans le trousseau."
           }
         }
       }
@@ -2843,18 +3063,12 @@
         }
       }
     },
-    "Static recompilations by %@ on %@/snesrecomp. Saber Zero by %@; thanks to %@ contributors.": {
+    "Static recompilations by %@ on %@/snesrecomp and psxrecomp. Saber Zero by %@; thanks to %@ contributors.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Static recompilations by %1$@ on %2$@/snesrecomp. Saber Zero by %3$@; thanks to %4$@ contributors."
-          }
-        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recompilations statiques par %1$@ sur %2$@/snesrecomp. Saber Zero par %3$@ ; merci aux contributeurs de %4$@."
+            "value": "Recompilations statiques par %1$@ sur %2$@/snesrecomp et psxrecomp. Saber Zero par %3$@ ; merci aux contributeurs de %4$@."
           }
         }
       }
@@ -2915,6 +3129,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Système (%@)"
+          }
+        }
+      }
+    },
+    "The CHD couldn’t be unpacked into the data folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le CHD n’a pas pu être décompressé dans le dossier de données."
           }
         }
       }
@@ -3029,6 +3253,16 @@
         }
       }
     },
+    "The game reads its disc while you play, so an archive can’t be used. Unpack it, then choose the .chd, .cue, or .bin.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu lit son disque pendant que vous jouez : une archive ne convient pas. Décompressez-la, puis choisissez le .chd, le .cue ou le .bin."
+          }
+        }
+      }
+    },
     "The game stopped unexpectedly": {
       "localizations": {
         "fr": {
@@ -3069,12 +3303,32 @@
         }
       }
     },
-    "The verified ROM file couldn’t be found. Choose it again, then retry.": {
+    "This %@ disc isn’t the supported copy (SHA-256 %@). The port needs an unmodified %@.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fichier ROM vérifié est introuvable. Choisissez-le à nouveau, puis réessayez."
+            "value": "Ce disque de %1$@ n’est pas la copie prise en charge (SHA-256 %2$@). Le portage a besoin d’un %3$@ non modifié."
+          }
+        }
+      }
+    },
+    "This .cue file can’t be read. Choose the .bin beside it instead.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier .cue est illisible. Choisissez plutôt le .bin qui l’accompagne."
+          }
+        }
+      }
+    },
+    "This .cue file needs “%@” beside it, and it isn’t there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier .cue a besoin de « %@ » à côté de lui, et il n’y est pas."
           }
         }
       }
@@ -3099,12 +3353,42 @@
         }
       }
     },
+    "This copy of the disc leaves out its movies and voices (2048-byte sectors, as in an .iso). Use a .chd or .bin made from the full disc.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette copie du disque omet ses vidéos et ses voix (secteurs de 2048 octets, comme dans un .iso). Utilisez un .chd ou un .bin fait à partir du disque complet."
+          }
+        }
+      }
+    },
+    "This disc is %@, not the USA release of Mega Man X4, X5, or X6.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque est %@, pas la version américaine de Mega Man X4, X5 ou X6."
+          }
+        }
+      }
+    },
     "This file is the wrong size for a SNES ROM.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce fichier n’a pas la bonne taille pour une ROM SNES."
+          }
+        }
+      }
+    },
+    "This is %@ v1.0, whatever the file’s name says. The port only works with v1.1.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est %@ v1.0, peu importe le nom du fichier. Le portage ne fonctionne qu’avec la v1.1."
           }
         }
       }
@@ -3121,6 +3405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il s’agit de « %1$@ » (SHA-256 %2$@, CRC32 %3$@), et non de Mega Man X, X2 ou X3."
+          }
+        }
+      }
+    },
+    "This isn’t a PlayStation disc. Choose a .chd, .cue, or .bin file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un disque PlayStation. Choisissez un fichier .chd, .cue ou .bin."
           }
         }
       }
@@ -3329,6 +3623,16 @@
         }
       }
     },
+    "Unable to read the game from your file. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le jeu dans votre fichier. Les détails sont dans Afficher le journal."
+          }
+        }
+      }
+    },
     "Unable to read this file. It may be damaged or inaccessible.": {
       "localizations": {
         "fr": {
@@ -3389,12 +3693,12 @@
         }
       }
     },
-    "Unable to unpack the ROM from its archive. Show Log has the details.": {
+    "Unable to unpack your disc. There may not be enough space on the disk.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’extraire la ROM de son archive. Afficher le journal donne les détails."
+            "value": "Impossible de décompresser votre disque de jeu. Il manque peut-être d’espace de stockage."
           }
         }
       }
@@ -3429,12 +3733,32 @@
         }
       }
     },
+    "Unpacked for quick starts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décompressé pour démarrer vite"
+          }
+        }
+      }
+    },
     "Unpacking %@ failed. Show Log has the details.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "L’extraction de %@ a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Unpacking this CHD needs %@ free in the data folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décompresser ce CHD demande %@ d’espace libre dans le dossier de données."
           }
         }
       }
@@ -3505,6 +3829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utilisée par les mods armes de X2 et armure de X2 dans Mega Man X."
+          }
+        }
+      }
+    },
+    "Verified disc: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque vérifié : %@"
           }
         }
       }
@@ -3787,6 +4121,46 @@
         }
       }
     },
+    "Your disc can’t be found. If it was moved or deleted, choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre disque est introuvable. S’il a été déplacé ou supprimé, choisissez-le de nouveau."
+          }
+        }
+      }
+    },
+    "Your disc has changed since it was verified. Choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre disque a changé depuis sa vérification. Choisissez-le de nouveau."
+          }
+        }
+      }
+    },
+    "Your disc stays where it is. Click Build %@ to compile the native Apple Silicon port.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre disque reste où il est. Cliquez sur Compiler %@ pour compiler le portage natif Apple Silicon."
+          }
+        }
+      }
+    },
+    "Your verified file couldn’t be found. Choose it again, then retry.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre fichier vérifié est introuvable. Choisissez-le de nouveau, puis réessayez."
+          }
+        }
+      }
+    },
     "before rebuild": {
       "localizations": {
         "fr": {
@@ -3813,6 +4187,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "moins d’une minute"
+          }
+        }
+      }
+    },
+    "libchdr": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libchdr"
+          }
+        }
+      }
+    },
+    "psxrecomp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "psxrecomp"
+          }
+        }
+      }
+    },
+    "psxrecomp on GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "psxrecomp sur GitHub"
           }
         }
       }

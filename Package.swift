@@ -27,10 +27,14 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.8.0"),
     ],
     targets: [
+        // Reads CHD disc images. See Vendor/README.md.
+        .target(name: "Cchdr", path: "Vendor/libchdr", sources: ["unity.c"], publicHeadersPath: "include",
+                cSettings: [.disableWarning("shorten-64-to-32")]),
         // Rules and data logic with no SwiftUI, so tests run without the app.
         .target(
             name: "MMXLauncherPlusKit",
             dependencies: [
+                "Cchdr",
                 .product(name: "LauncherKit", package: "LauncherKit"),
                 .product(name: "LogKit", package: "LogKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),

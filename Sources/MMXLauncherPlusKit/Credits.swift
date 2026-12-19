@@ -15,6 +15,9 @@ public enum Credits {
     public static let megaManX2Recomp = Game.x2.repoURL
     public static let megaManX3Recomp = Game.x3.repoURL
     public static let snesrecomp = URL(string: "https://github.com/RetroPortingToolKit/snesrecomp")!
+    public static let psxrecomp = URL(string: "https://github.com/RetroPortingToolKit/psxrecomp")!
+    /// Reads CHD discs; built into the launcher (Vendor/libchdr).
+    public static let libchdr = URL(string: "https://github.com/rtissera/libchdr")!
     public static let recompUI = URL(string: "https://github.com/RetroPortingToolKit/recomp-ui")!
 
     public static let upstreamLicenseName = "PolyForm Noncommercial 1.0.0"
@@ -23,5 +26,5 @@ public enum Credits {
     public static let polyFormNoncommercialURL = URL(string: "https://polyformproject.org/licenses/noncommercial/1.0.0/")!
 
     public static let noncommercialNotice =
-        "MegaManXSNESRecomp, MegaManX2Recomp, MegamanX3SNESRecomp, and snesrecomp are licensed under PolyForm Noncommercial 1.0.0 (with PERMISSIONS.md). MMX Launcher Plus is MIT-licensed and ships no ROMs, generated C code, or copyrighted Capcom assets."
+        "MegaManXSNESRecomp, MegaManX2Recomp, MegamanX3SNESRecomp, MegaManX5Recomp, MegaManX6Recomp, snesrecomp, and psxrecomp are licensed under PolyForm Noncommercial 1.0.0 (with PERMISSIONS.md); MegaManX4Recomp is MIT. MMX Launcher Plus is MIT-licensed and ships no ROMs, discs, generated C code, or copyrighted Capcom assets."
 }

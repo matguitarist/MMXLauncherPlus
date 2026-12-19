@@ -7,7 +7,7 @@ public enum GameReport {
     /// `ProblemReport` configured to refuse SNES ROMs (`.sfc`, `.smc`, `.swc`, `.fig`), archives (`.zip`, `.7z`, `.rar`),
     /// and generated C/C++ sources.
     public static let report = ProblemReport(
-        excluded: ProblemReport.standardExcluded.union(["swc", "fig", "c", "cc", "cxx"])
+        excluded: ProblemReport.standardExcluded.union(["swc", "fig", "c", "cc", "cxx", "chd", "cue", "bin", "img", "iso", "mcd"])
     )
 
     /// Returns diagnostics files to bundle in a problem report zip:
@@ -35,7 +35,7 @@ public enum GameReport {
         }
 
         for name in ((try? fm.contentsOfDirectory(atPath: game.path)) ?? []).sorted()
-        where name == "last_run_report.json" || name == "config.ini" || report.isCrashFile(name) {
+        where ["last_run_report.json", "config.ini", "psx_last_run_report.json", "settings.toml"].contains(name) || report.isCrashFile(name) {
             collected.append(game.appending(path: name))
         }
 

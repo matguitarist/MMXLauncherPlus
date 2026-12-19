@@ -142,7 +142,7 @@ struct RecipeUpdateCheckTests {
         let recipe = BuildRecipe.x1.building(EngineUpdate(tag: "v2.5/../beta 1", commit: "c0ffee"))
         #expect(recipe.commit == "c0ffee")
         #expect(recipe.repoURL == BuildRecipe.x1.repoURL)
-        #expect(recipe.snesrecompCommit == nil && recipe.recompUICommit == nil)
+        #expect(recipe.engineCommit == nil && recipe.recompUICommit == nil)
         #expect(recipe.folderName == "x1-v2.5_.._beta_1")
     }
 

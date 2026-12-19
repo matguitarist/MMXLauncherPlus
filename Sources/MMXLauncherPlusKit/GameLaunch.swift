@@ -56,6 +56,11 @@ public enum GameLaunch {
         return args + extra
     }
 
+    /// CLI arguments for a `psxrecomp` port. Its own menu holds the display, sound, controls, mods and memory card settings.
+    public static func discArguments(disc: URL, menu: Bool, extra: [String] = []) -> [String] {
+        [menu ? "--launcher" : "--no-launcher", "--game", "game.toml", "--disc", disc.path] + extra
+    }
+
     /// Writes `<gameDir>/rom.cfg` with the resolved ROM path (mode 0600) so `snesrecomp` builds
     /// that look for `rom.cfg` beside the executable also find the verified ROM.
     public static func writeRomConfig(rom: URL, in gameDir: URL) throws {
@@ -164,6 +169,9 @@ public enum GameLaunch {
 
         case .zip, .sevenZip:
             return try await prepareROM(rom, root: root)
+
+        case .cue, .bin, .chd:
+            throw .changed
         }
     }
 
@@ -270,6 +278,9 @@ public enum GameLaunch {
         }
 
         switch rom.kind {
+        case .cue, .bin, .chd:
+            // A disc is prepared by `DiscCheck.playable`.
+            throw .changed
         case .file:
             guard let data = try? Data(contentsOf: rom.url, options: .mappedIfSafe) else {
                 throw .missing
@@ -293,7 +304,7 @@ public enum GameLaunch {
             let bytes: Data
             do {
                 bytes = switch rom.kind {
-                case .file: Data()
+                case .file, .cue, .bin, .chd: Data()
                 case .zip: try await Zip.read(member, from: rom.url, limit: ROMCheck.maxBytes)
                 case .sevenZip: try await AnyArchive.read(member, from: rom.url, limit: ROMCheck.maxBytes)
                 }
@@ -320,7 +331,7 @@ public enum GameLaunch {
         let entries: [String]
         do {
             entries = switch rom.kind {
-            case .file: []
+            case .file, .cue, .bin, .chd: []
             case .zip: try Zip.names(rom.url)
             case .sevenZip: try await AnyArchive.names(rom.url)
             }

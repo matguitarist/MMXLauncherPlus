@@ -172,7 +172,11 @@ public enum ProfileBuilder {
             try stageBuiltFiles(built, into: staging, includeConfig: !hasExistingConfig)
 
             if fm.fileExists(atPath: gameDir.path) {
-                try preservePlayerState(from: gameDir, into: staging)
+                if built.recipe.game.isDisc {
+                    try preserveDiscState(from: gameDir, into: staging)
+                } else {
+                    try preservePlayerState(from: gameDir, into: staging)
+                }
             } else {
                 try fm.createDirectory(at: staging.appending(path: "saves", directoryHint: .isDirectory), withIntermediateDirectories: true)
             }
@@ -385,7 +389,7 @@ public enum ProfileBuilder {
         let gameDir = profileDir.appending(path: "game", directoryHint: .isDirectory)
         return Integrity(
             hasExecutable: fm.isExecutableFile(atPath: gameDir.appending(path: game.executableName).path),
-            hasModsCatalog: fm.fileExists(atPath: gameDir.appending(path: "mods/preloaded").path),
+            hasModsCatalog: fm.fileExists(atPath: gameDir.appending(path: game.isDisc ? "mods/bundled" : "mods/preloaded").path),
             hasAssets: fm.fileExists(atPath: gameDir.appending(path: "assets").path),
             hasSavesFolder: fm.fileExists(atPath: SaveLayout.mmx.saves(game: gameDir).path)
         )
@@ -420,6 +424,14 @@ public enum ProfileBuilder {
     ) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: gameDir, withIntermediateDirectories: true)
+
+        // A PlayStation port's staged folder is the game folder as it is.
+        if built.recipe.game.isDisc {
+            for item in try fm.contentsOfDirectory(at: built.root, includingPropertiesForKeys: nil) {
+                try fm.copyItem(at: item, to: gameDir.appending(path: item.lastPathComponent))
+            }
+            return
+        }
 
         let execName = built.executable.lastPathComponent
         try fm.copyItem(at: built.executable, to: gameDir.appending(path: execName))
@@ -508,6 +520,22 @@ public enum ProfileBuilder {
             try? fm.removeItem(at: newState)
             try fm.copyItem(at: oldState, to: newState)
         }
+    }
+
+    /// Keeps everything the port or the player added to the game folder: memory cards, settings.toml, keybinds.ini,
+    /// installed mods. The build's own files come from the new build, except the two the port's menu also writes.
+    private static func preserveDiscState(from oldGame: URL, into newGame: URL) throws {
+        let fm = FileManager.default
+        func keep(_ name: String, replacing: Bool) throws {
+            let old = oldGame.appending(path: name), new = newGame.appending(path: name)
+            guard fm.fileExists(atPath: old.path), replacing || !fm.fileExists(atPath: new.path) else { return }
+            try? fm.removeItem(at: new)
+            try fm.copyItem(at: old, to: new)
+        }
+        for name in ["input.ini", "mods/state.toml"] { try keep(name, replacing: true) }
+        for name in try fm.contentsOfDirectory(atPath: oldGame.path) { try keep(name, replacing: false) }
+        try keep("mods/installed", replacing: false)
+        try fm.createDirectory(at: SaveLayout.mmx.saves(game: newGame), withIntermediateDirectories: true)
     }
 
     private static func replaceFile(_ source: URL, at destination: URL) throws {

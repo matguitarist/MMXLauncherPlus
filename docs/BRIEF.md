@@ -1,6 +1,6 @@
 # MMX Launcher Plus (`MMXLauncherPlus`)
 
-A native Apple silicon Mac launcher in SwiftUI that builds, updates, and plays `mstan`'s `snesrecomp` static recompilations of the SNES *Mega Man X* trilogy (*Mega Man X*, *Mega Man X2*, and *Mega Man X3*) on the player's own Mac from their own `.sfc`/`.smc` ROMs, keeping saves, settings, and mods isolated across profiles.
+A native Apple silicon Mac launcher in SwiftUI that builds, updates, and plays `mstan`'s static recompilations of *Mega Man X* to *X3* (SNES, `snesrecomp`) and *Mega Man X4* to *X6* (PlayStation, `psxrecomp`) on the player's own Mac from their own `.sfc`/`.smc` ROMs and `.chd`/`.cue`/`.bin` discs, keeping saves, settings, and mods isolated across profiles.
 
 App name in the UI: **MMX Launcher Plus**, sibling of SM Launcher Plus, Metroid Advance Launcher Plus, Chrono Launcher Plus, and Oracle Launcher Plus.
 Bundle id: `com.mathieuares.mmxlauncherplus`. Folder and package: `MMXLauncherPlus` (`~/Developer/macos/launchers/MMXLauncherPlus`).
@@ -19,6 +19,7 @@ Cloning `MegaManXSNESRecomp` (and `MegaManX2Recomp` / `MegamanX3SNESRecomp`) wit
 ## Data
 
 - **Game** (code, not data): `.x1` (*Mega Man X*), `.x2` (*Mega Man X2*), `.x3` (*Mega Man X3*) — ROM identity (SHA-256, CRC32, size, mapping), repo & executable name, save layout, availability (`playable` vs `donorOnly` until M2), and build recipe.
+- **PlayStation games** (`.x4`, `.x5`, `.x6`): the same records; a CHD is also unpacked into `<DataFolder>/Discs/<game>/`. Their settings and mods live in the port's own menu.
 - **RomSource** (SwiftData): `game`, `path`, security-scoped `bookmark`, `kind` (`.file`, `.zip`, `.7z`), `member`, `sha256`, `hasCopierHeader`, `checkedAt`. Never copied permanently.
 - **Profile** (SwiftData): `uuid`, `game`, `name`, `gameVersion` (recipe version), `installedAt`, `lastPlayedAt`, `playTime`.
 - **BuildRecipe** (code + optional remote update JSON): recipe version, title repo + pinned commit, `snesrecomp` commit, `recomp-ui` commit, tool versions (CMake, Ninja, standalone Python, Pillow) with SHA-256.
@@ -30,7 +31,7 @@ Mac (Apple silicon, macOS 26) — Swift 6, SwiftUI, SwiftPM (`MMXLauncherPlus` a
 
 ## Shape
 
-One sidebar window (**Games**: Mega Man X, Mega Man X2, Mega Man X3; **Profiles**; **Log**) plus a grouped **Settings** window (General, Display, Sound, Controls, Appearance, Updates). Local data in `~/Library/Application Support/MMXLauncherPlus`, works offline once built, no accounts (optional RetroAchievements sign-in).
+One sidebar window (**Games**: Mega Man X to Mega Man X6; **Profiles**; **Log**) plus a grouped **Settings** window (General, Display, Sound, Controls, Appearance, Updates). Local data in `~/Library/Application Support/MMXLauncherPlus`, works offline once built, no accounts (optional RetroAchievements sign-in).
 
 ## System hooks
 

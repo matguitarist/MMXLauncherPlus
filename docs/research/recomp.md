@@ -68,3 +68,21 @@ How donor ROMs work `[K]` (`docs/mod-source-roms.md`):
 
 - `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, and `snesrecomp` are licensed under **PolyForm Noncommercial 1.0.0** (with `PERMISSIONS.md`).
 - `MMXLauncherPlus` itself stays free and open source (MIT), credits `mstan`, `RetroPortingToolKit`, `RaphaelAzev` (Saber Zero), and `Project Zero` contributors, and never bundles ROMs, generated C, or copyrighted Capcom assets.
+
+## PlayStation ports: X4, X5, X6 (`psxrecomp`, 2026-12-19)
+
+| Game | Repo and tested commit | Disc (USA, one MODE2/2352 track) | SHA-256 of the raw track |
+| --- | --- | --- | --- |
+| Mega Man X4 | `mstan/MegaManX4Recomp` `ea644c01` | SLUS-00561, 592,217,136 B, CRC32 `84774766` | `3ceab06ac99add4035f912188bcbf5b16c02056f46a33d38ff0c8dbce6cb613b` |
+| Mega Man X5 | `mstan/MegaManX5Recomp` `f87c389d` | SLUS-01334, 582,954,960 B, CRC32 `0D0CE609` | `be731bc4b9d3211b9267a34b8a68c769199a15479b14004ff25b67cdfebe8af4` |
+| Mega Man X6 v1.1 | `mstan/MegaManX6Recomp` `f886618d` (not built yet) | SLUS-01395, 599,985,792 B, CRC32 `8E6D014D` | `91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318` |
+
+All three pin `psxrecomp` `3f4d99db` and `recomp-ui` `41db92da` `[V]`. X6 v1.0 (`62a6eb0d…`, CRC32 `031BE0E9`) has the same
+serial and size, and isn't supported.
+
+- X4 and X5 build and run on Apple silicon from the launcher, about two minutes each, linking only system libraries `[V]`.
+- `psxrecomp_cli.py generate` refuses a CHD ("unsupported kind cue"), so the launcher extracts the boot program itself `[V]`.
+- The bundled fmt 9 fails to compile with Apple clang 21 unless `FMT_CONSTEVAL` is defined empty `[V]`.
+- X5's co-op mod is on by default and draws two pictures side by side; turned off in new profiles `[V]`.
+- Licenses: X4 MIT; X5, X6, and `psxrecomp` PolyForm Noncommercial 1.0.0 `[V]`.
+- Not checked yet: X6 at all, and a full playthrough of X4 and X5 `[U]`.

@@ -60,7 +60,7 @@ struct InstallState: Equatable {
         switch step {
         case .tools: String(localized: "Checking build tools")
         case .sources: String(localized: "Fetching pinned sources")
-        case .generate: String(localized: "Generating C from your ROM")
+        case .generate: game.isDisc ? String(localized: "Generating C from your disc") : String(localized: "Generating C from your ROM")
         case .compile: String(localized: "Compiling (a few minutes)")
         case .check: String(localized: "Verifying arm64 binary")
         case .stage: String(localized: "Setting up profile")
@@ -83,9 +83,9 @@ extension GameBuilder.Failure {
         case .pathContainsSpace:
             String(localized: "The build folder’s path has a space in it, which CMake and Ninja can’t use.")
         case .romMissing:
-            String(localized: "The verified ROM file couldn’t be found. Choose it again, then retry.")
+            String(localized: "Your verified file couldn’t be found. Choose it again, then retry.")
         case .romExtractionFailed:
-            String(localized: "Unable to unpack the ROM from its archive. Show Log has the details.")
+            String(localized: "Unable to read the game from your file. Show Log has the details.")
         case .fetchFailed:
             String(localized: "Unable to fetch the pinned sources from GitHub. Check your connection and try again.")
         case .wrongCommit(let repo, _, _):
@@ -93,7 +93,7 @@ extension GameBuilder.Failure {
         case .buildFailed(let step, _):
             switch step {
             case .generate:
-                String(localized: "Generating C from your ROM failed. Show Log has the details.")
+                String(localized: "Generating C from your game failed. Show Log has the details.")
             case .compile:
                 String(localized: "Compiling the game failed. Show Log has the details.")
             case .sources:
@@ -136,7 +136,7 @@ extension AppModel {
               let source = rom(for: targetGame)
         else { return }
 
-        let romInput = GameBuilder.ROMInput(
+        var romInput = GameBuilder.ROMInput(
             url: source.url,
             kind: ROMCheck.Kind(rawValue: source.kindRaw) ?? .file,
             member: source.member
@@ -161,6 +161,7 @@ extension AppModel {
                 do {
                     tools = try await BuildTools.prepare(
                         in: DataFolder.tools,
+                        needsCargo: !targetGame.isDisc,
                         cancel: cancel,
                         onProgress: { line in
                             Task { @MainActor in
@@ -187,9 +188,22 @@ extension AppModel {
                     return
                 }
 
-                let scoped = romInput.url.startAccessingSecurityScopedResource()
+                let chosen = romInput.url
+                let scoped = chosen.startAccessingSecurityScopedResource()
                 defer {
-                    if scoped { romInput.url.stopAccessingSecurityScopedResource() }
+                    if scoped { chosen.stopAccessingSecurityScopedResource() }
+                }
+                if targetGame.isDisc {
+                    let discs = DataFolder.discs, kind = romInput.kind
+                    do {
+                        romInput.url = try await Task.detached(priority: .userInitiated) {
+                            try DiscCheck.playable(chosen, kind: kind, game: targetGame, sha256: romSHA256, discs: discs)
+                        }.value
+                    } catch let problem as GameLaunch.ROMProblem {
+                        log.post(.error, "The disc can't be used: \(problem)", source: "Build")
+                        install?.failure = GameRunner.StartError.disc(problem).message
+                        return
+                    }
                 }
 
                 let builder = GameBuilder(

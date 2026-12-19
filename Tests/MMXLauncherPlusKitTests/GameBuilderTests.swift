@@ -13,7 +13,7 @@ struct GameBuilderTests {
         #expect(x1.game == .x1)
         #expect(x1.repoURL == "https://github.com/mstan/MegaManXSNESRecomp.git")
         #expect(x1.commit == "fe7dc88e64e8cb5f98d3e069efd9698d0255f745")
-        #expect(x1.snesrecompCommit == "60d8b0d816c3218528d26f62613ddcc0acc99732")
+        #expect(x1.engineCommit == "60d8b0d816c3218528d26f62613ddcc0acc99732")
         #expect(x1.recompUICommit == "78206efd99cda2f9e1345377c4e5421dfdc61906")
         #expect(x1.executable == "MegaManXSNESRecomp")
 
@@ -21,14 +21,14 @@ struct GameBuilderTests {
         #expect(x2.game == .x2)
         #expect(x2.repoURL == "https://github.com/mstan/MegaManX2Recomp.git")
         #expect(x2.commit == "2f284a391ed7b47144faf8c3b6ed38ab437ce520")
-        #expect(x2.snesrecompCommit == "72cecbd6fd27aeaed5e37686eeff3e81044f8e0f")
+        #expect(x2.engineCommit == "72cecbd6fd27aeaed5e37686eeff3e81044f8e0f")
         #expect(x2.executable == "MegaManX2SNESRecomp")
 
         let x3 = try #require(BuildRecipe.current(for: .x3))
         #expect(x3.game == .x3)
         #expect(x3.repoURL == "https://github.com/mstan/MegamanX3SNESRecomp.git")
         #expect(x3.commit == "fbe4ea823801ab8889d5b739aa4cfc24514e3f0b")
-        #expect(x3.snesrecompCommit == "635c5581204c82a959c193128c61ab6024c59338")
+        #expect(x3.engineCommit == "635c5581204c82a959c193128c61ab6024c59338")
         #expect(x3.executable == "MegaManX3SNESRecomp")
     }
 

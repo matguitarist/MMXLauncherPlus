@@ -65,7 +65,7 @@ struct AchievementsSettingsSection: View {
 
     var body: some View {
         AchievementsSignInSection(store: model.achievements.store) {
-            Text("Shows each game’s achievements and what you’ve unlocked on its page. Your password is only sent to retroachievements.org to sign in; the token it returns is kept in the Keychain.")
+            Text("Shows the achievements of Mega Man X, X2, and X3 and what you’ve unlocked on their pages. Your password is only sent to retroachievements.org to sign in; the token it returns is kept in the Keychain.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

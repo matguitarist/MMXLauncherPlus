@@ -241,6 +241,12 @@ enum Snapshot {
             )
 
             if run.wants("settings") {
+                // APP_SNAPSHOT_PAGES=settings,settings-disc: the tabs with a PlayStation profile, which only point to its menu.
+                let playStation = run.wants("settings-disc") && !run.wants("settings-display") ? model.profile(for: .x4) : nil
+                if let playStation {
+                    model.activeGame = .x4
+                    model.selection = playStation.uuid
+                }
                 await run.shootSettings(
                     tabs: SettingsTab.allCases.map(\.rawValue),
                     open: { openSettings() },

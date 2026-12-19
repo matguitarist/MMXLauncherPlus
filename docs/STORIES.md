@@ -144,3 +144,26 @@ Acceptance:
 - [live] With the pin at v2.4.17, the check finds v2.4.19 on GitHub and builds it.
 - [snap] The update banner renders in light and dark mode.
 Status: done
+
+## M5 PlayStation games (0.6.0)
+
+### S-040 Build and play Mega Man X4, X5, and X6 from a PlayStation disc
+As the player, I choose my own Mega Man X4, X5, or X6 disc (.chd, .cue with its .bin, or .bin), build its `psxrecomp` port, and play it with its memory cards, settings, and mods kept in a profile, as for the SNES games.
+Screens: play-x4, play-x5, play-x6, settings-disc, settings-updates
+Depends: S-004, S-005, S-030
+Acceptance:
+- [unit] A .chd, .cue, and .bin of the same disc match; another game, another region, 2048-byte sectors, an archive, a missing .bin, and X6 v1.0 are each refused with their own reason.
+- [unit] A matching CHD is unpacked once, made again if it's gone, and never left half-written.
+- [unit] A rebuild keeps memory cards, settings.toml, keybinds.ini, input.ini, mod choices, and installed mods; X5 starts with split-screen co-op off.
+- [live] With `APP_SELFTEST_BUILD=1` and `MMX_X4_DISC_PATH`, `MMX_X5_DISC_PATH`, `MMX_X6_DISC_PATH`, each game is checked, built, started, and stopped.
+- [manual] X6 builds and runs from a v1.1 disc.
+- [snap] The pages render in light and dark mode.
+Status: X4 and X5 done; X6 waits for a v1.1 disc
+
+### S-041 Native settings and mods for the PlayStation games
+As the player, I set display, sound, controls, and mods for X4, X5, and X6 in the launcher instead of in the game's own menu.
+Screens: settings-display, settings-sound, settings-controls, mods
+Depends: S-040
+Acceptance:
+- [unit] Reads and writes `settings.toml`, `keybinds.ini`, `input.ini`, and `mods/state.toml`, tested against files the ports wrote.
+Status: todo

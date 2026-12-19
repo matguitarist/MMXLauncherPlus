@@ -34,7 +34,7 @@ struct GameArtTests {
     @Test("RetroAchievements MD5 hashes are valid 32-hex digests for X1, X2, and X3")
     func retroAchievementsHashes() {
         let hex = CharacterSet(charactersIn: "0123456789abcdef")
-        for game in Game.allCases {
+        for game in Game.allCases where !game.isDisc {
             #expect(game.retroAchievementsHash.count == 32)
             #expect(game.retroAchievementsHash.unicodeScalars.allSatisfy { hex.contains($0) })
         }

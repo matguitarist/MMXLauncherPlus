@@ -56,10 +56,11 @@ public enum BuildTools {
         public var cmake: URL
         public var ninja: URL
         public var python: URL
-        public var cargo: URL
+        /// Nil when only a PlayStation game is built: `psxrecomp` needs no Rust.
+        public var cargo: URL?
         public var toolsRoot: URL
 
-        public init(cmake: URL, ninja: URL, python: URL, cargo: URL, toolsRoot: URL) {
+        public init(cmake: URL, ninja: URL, python: URL, cargo: URL?, toolsRoot: URL) {
             self.cmake = cmake
             self.ninja = ninja
             self.python = python
@@ -73,12 +74,12 @@ public enum BuildTools {
                 cmake.deletingLastPathComponent().path,
                 ninja.deletingLastPathComponent().path,
                 python.deletingLastPathComponent().path,
-                cargo.deletingLastPathComponent().path,
+                cargo?.deletingLastPathComponent().path,
                 "/usr/bin",
                 "/bin",
                 "/usr/sbin",
                 "/sbin",
-            ].joined(separator: ":")
+            ].compactMap(\.self).joined(separator: ":")
         }
     }
 
@@ -265,11 +266,12 @@ public enum BuildTools {
     /// mismatched pinned tools (`cmake`, `ninja`, `python`) into `toolsRoot`.
     public static func prepare(
         in toolsRoot: URL,
+        needsCargo: Bool = true,
         cancel: Shell.CancelFlag? = nil,
         onProgress: @escaping @Sendable (String) -> Void = { _ in }
     ) async throws -> PreparedTools {
         _ = try findCommandLineTools()
-        let cargo = try findCargo()
+        let cargo = needsCargo ? try findCargo() : nil
 
         guard !toolsRoot.path.contains(" ") else {
             throw BuildToolsError.pathContainsSpace(toolsRoot.path)

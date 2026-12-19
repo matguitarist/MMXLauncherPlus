@@ -1,12 +1,13 @@
 # MMX Launcher Plus
 
-A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mstan)’s `snesrecomp` static recompilations of *Mega Man X*, *Mega Man X2*, and *Mega Man X3* on your own Mac from your own `.sfc`/`.smc` ROMs, keeping saves, settings, and mods isolated across profiles.
+A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mstan)’s static recompilations of *Mega Man X*, *X2*, and *X3* (Super Nintendo, `snesrecomp`) and *Mega Man X4*, *X5*, and *X6* (PlayStation, `psxrecomp`) on your own Mac from your own ROMs and discs, keeping saves, settings, and mods isolated across profiles.
 
 [Download the latest release](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg) · [Français](README.fr.md)
 
 ## What it does
 
 - **Verifies your ROMs in place** (`.sfc`, `.smc`, `.zip`, or `.7z`) for *Mega Man X* (USA Rev 1), *Mega Man X2* (USA), and *Mega Man X3* (USA) without copying or uploading them.
+- **Takes your PlayStation discs** as `.chd`, `.cue` with its `.bin`, or `.bin`: *Mega Man X4* (USA), *Mega Man X5* (USA), and *Mega Man X6* (USA, v1.1). A CHD is unpacked once into the data folder, about 600 MB, so the game starts quickly. No BIOS needed. X6 hasn’t been tested on a Mac yet.
 - **Builds natively on Apple silicon** from pinned upstream commits using Apple’s Command Line Tools and isolated build tools (no Homebrew required).
 - **Updates the games**: says when a port has a new release on GitHub, shows what changed, and rebuilds your profile with it in one click, keeping saves, settings, and mods.
 - **Profiles & saves**: keep separate profiles per game with isolated `config.ini`, `mmx-password.srm`, save states, and automatic save backups.
@@ -33,7 +34,7 @@ tools/l10n-check.sh
 
 ## Legal
 
-MMX Launcher Plus ships **no ROMs, no game assets, and no recompiled game code**. You provide your own legally obtained `.sfc`/`.smc` ROMs; each port is built locally on your Mac. Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, and `snesrecomp` are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom or the upstream authors.
+MMX Launcher Plus ships **no ROMs, no game assets, and no recompiled game code**. You provide your own legally obtained ROMs and discs; each port is built locally on your Mac. Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, `MegaManX5Recomp`, `MegaManX6Recomp`, `snesrecomp`, and `psxrecomp` are licensed under PolyForm Noncommercial 1.0.0; `MegaManX4Recomp` is MIT. CHD discs are read with [libchdr](https://github.com/rtissera/libchdr); its licenses are in [Vendor](Vendor/Third-Party%20Licenses.txt). Unofficial project, not affiliated with Capcom or the upstream authors.
 
 ## License
 

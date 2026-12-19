@@ -124,13 +124,15 @@ struct AboutSection: View {
                 Spacer()
                 Link("snesrecomp", destination: Credits.snesrecomp)
                 Spacer()
+                Link("psxrecomp", destination: Credits.psxrecomp)
+                Spacer()
                 Link("recomp-ui", destination: Credits.recompUI)
             }
             Link("Controller icons: Universal Dynamic Input (CC0)", destination: ControllerIcons.creditURL)
         } header: {
             Text("About")
         } footer: {
-            Text("MMX Launcher Plus is MIT-licensed and ships no ROMs, generated C code, or copyrighted Capcom assets. Upstream snesrecomp ports are licensed under PolyForm Noncommercial 1.0.0. Unofficial project, not affiliated with Capcom.")
+            Text("MMX Launcher Plus is MIT-licensed and ships no ROMs, discs, generated C code, or copyrighted Capcom assets. The ports are licensed under PolyForm Noncommercial 1.0.0, except MegaManX4Recomp (MIT). Unofficial project, not affiliated with Capcom.")
         }
     }
 
@@ -214,10 +216,12 @@ enum AboutCredits {
                 ?? String(localized: "\(game.displayName) not built yet")
         }.joined(separator: "\n")
         return [
-            .text(built + "\n" + String(localized: "Static recompilations by \(Credits.recompAuthor) on \(Credits.engineGroup)/snesrecomp. Saber Zero by \(Credits.saberZeroAuthor); thanks to \(Credits.projectZeroName) contributors.")),
+            .text(built + "\n" + String(localized: "Static recompilations by \(Credits.recompAuthor) on \(Credits.engineGroup)/snesrecomp and psxrecomp. Saber Zero by \(Credits.saberZeroAuthor); thanks to \(Credits.projectZeroName) contributors.")),
             .links([
                 ("MegaManXSNESRecomp", Credits.megaManXRecomp),
                 ("snesrecomp", Credits.snesrecomp),
+                ("psxrecomp", Credits.psxrecomp),
+                ("libchdr", Credits.libchdr),
                 (Credits.upstreamLicenseName, Credits.upstreamLicenseURL),
                 ("PERMISSIONS.md", Credits.upstreamPermissionsURL),
                 (ControllerIcons.creditName, ControllerIcons.creditURL),
@@ -277,7 +281,7 @@ struct UpdateSettings: View {
         } header: {
             Text("Game Versions")
         } footer: {
-            Text("Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM and keeps your saves, settings, and mods.")
+            Text("Looks once a day for new releases on GitHub. Updating a profile rebuilds the game from your ROM or disc and keeps your saves, settings, and mods.")
         }
     }
 
@@ -298,7 +302,7 @@ struct UpdateSettings: View {
         if let newer = model.recipeUpdateCache.snapshot(for: game)?.engine?.update(installedTag: nil, pinnedCommit: recipe.commit) {
             return String(localized: "\(recipe.release) tested · \(newer.tag) available")
         }
-        return String(localized: "\(recipe.release) tested")
+        return recipe.isTested ? String(localized: "\(recipe.release) tested") : recipe.release
     }
 
     private var recipeCheckedNote: String {

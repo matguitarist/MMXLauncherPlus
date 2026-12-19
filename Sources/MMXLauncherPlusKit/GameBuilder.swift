@@ -143,6 +143,7 @@ public struct GameBuilder: Sendable {
         guard !buildRoot.path.contains(" ") else {
             throw Failure.pathContainsSpace(buildRoot.path)
         }
+        if recipe.game.isDisc { return try await buildDisc(rom.url, cancel: cancel, progress: progress) }
 
         let fm = FileManager.default
         let runID = UUID().uuidString
@@ -409,7 +410,7 @@ public struct GameBuilder: Sendable {
         }
 
         switch input.kind {
-        case .file:
+        case .file, .cue, .bin, .chd:
             return TemporaryROM.inPlace(input.url)
 
         case .zip, .sevenZip:
@@ -417,7 +418,7 @@ public struct GameBuilder: Sendable {
             let bytes: Data
             do {
                 bytes = switch input.kind {
-                case .file: Data()
+                case .file, .cue, .bin, .chd: Data()
                 case .zip: try await Zip.read(member, from: input.url, limit: ROMCheck.maxBytes)
                 case .sevenZip: try await AnyArchive.read(member, from: input.url, limit: ROMCheck.maxBytes)
                 }
@@ -440,7 +441,7 @@ public struct GameBuilder: Sendable {
         let entries: [String]
         do {
             entries = switch input.kind {
-            case .file: []
+            case .file, .cue, .bin, .chd: []
             case .zip: try Zip.names(input.url)
             case .sevenZip: try await AnyArchive.names(input.url)
             }
@@ -460,7 +461,7 @@ public struct GameBuilder: Sendable {
 
     // MARK: - Source Checkout & Staging
 
-    private func prepareSources(cancel: Shell.CancelFlag?, log: @escaping @Sendable (String) -> Void) async throws {
+    func prepareSources(cancel: Shell.CancelFlag?, log: @escaping @Sendable (String) -> Void) async throws {
         let fm = FileManager.default
         let gitPath = "/usr/bin/git"
 
@@ -513,7 +514,7 @@ public struct GameBuilder: Sendable {
             options: Shell.Options(stdout: .capture, stderr: .merged, timeout: .seconds(60), cancel: cancel)
         )
 
-        log("Checking out submodules (snesrecomp & recomp-ui)…")
+        log("Checking out submodules (\(recipe.game.engineFolder) & recomp-ui)…")
         var submodules = try await Shell.run(
             gitPath,
             ["-C", sourceDirectory.path, "submodule", "update", "--init", "--recursive", "--depth", "1"],
@@ -541,7 +542,7 @@ public struct GameBuilder: Sendable {
 
     private func verifyPinnedCommits() throws {
         try verifyHeadCommit(at: sourceDirectory, expected: recipe.commit, label: recipe.game.repo)
-        for (name, pinned) in [("snesrecomp", recipe.snesrecompCommit), ("recomp-ui", recipe.recompUICommit)] {
+        for (name, pinned) in [(recipe.game.engineFolder, recipe.engineCommit), ("recomp-ui", recipe.recompUICommit)] {
             try verifyHeadCommit(
                 at: sourceDirectory.appending(path: name, directoryHint: .isDirectory),
                 expected: try pinned ?? recordedCommit(ofSubmodule: name),

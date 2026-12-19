@@ -10,12 +10,18 @@ nonisolated enum RomSourceKind: String, Codable, Sendable {
     case file
     case zip
     case sevenZip = "7z"
+    case cue
+    case bin
+    case chd
 
     init(_ kind: ROMCheck.Kind) {
         switch kind {
         case .file: self = .file
         case .zip: self = .zip
         case .sevenZip: self = .sevenZip
+        case .cue: self = .cue
+        case .bin: self = .bin
+        case .chd: self = .chd
         }
     }
 
@@ -24,6 +30,9 @@ nonisolated enum RomSourceKind: String, Codable, Sendable {
         case .file: ".sfc"
         case .zip: ".zip"
         case .sevenZip: ".7z"
+        case .cue: ".cue"
+        case .bin: ".bin"
+        case .chd: ".chd"
         }
     }
 }
@@ -54,7 +63,7 @@ final class Profile {
     var passwordSaveFile: URL { gameFolder.appending(path: "mmx-password.srm") }
 }
 
-/// The player's own `.sfc`/`.smc` ROM, checked and remembered where it is. Never copied permanently.
+/// The player's own `.sfc`/`.smc` ROM or PlayStation disc, checked and remembered where it is. Never copied permanently.
 @Model
 final class RomSource {
     var gameRaw: String = Game.x1.rawValue
@@ -153,6 +162,27 @@ extension ROMCheck.Problem {
             return String(localized: "This archive holds more than one ROM. Choose an archive with a single .sfc or .smc file.")
         case .wrongSize:
             return String(localized: "This file is the wrong size for a SNES ROM.")
+        case .discArchive:
+            return String(localized: "The game reads its disc while you play, so an archive can’t be used. Unpack it, then choose the .chd, .cue, or .bin.")
+        case .notDisc:
+            return String(localized: "This isn’t a PlayStation disc. Choose a .chd, .cue, or .bin file.")
+        case .badCue:
+            return String(localized: "This .cue file can’t be read. Choose the .bin beside it instead.")
+        case .binMissing(let name):
+            return String(localized: "This .cue file needs “\(name)” beside it, and it isn’t there.")
+        case .discNotRaw:
+            return String(localized: "This copy of the disc leaves out its movies and voices (2048-byte sectors, as in an .iso). Use a .chd or .bin made from the full disc.")
+        case .otherDisc(let serial):
+            return String(localized: "This disc is \(serial), not the USA release of Mega Man X4, X5, or X6.")
+        case .wrongDisc(let game, let sha256, let isFirstRevision):
+            if isFirstRevision {
+                return String(localized: "This is \(game.displayName) v1.0, whatever the file’s name says. The port only works with v1.1.")
+            }
+            return String(localized: "This \(game.displayName) disc isn’t the supported copy (SHA-256 \(String(sha256.prefix(8)))). The port needs an unmodified \(game.romTitle).")
+        case .noSpace(let bytes):
+            return String(localized: "Unpacking this CHD needs \(bytes.formatted(.byteCount(style: .file).locale(.app))) free in the data folder.")
+        case .cannotWrite:
+            return String(localized: "The CHD couldn’t be unpacked into the data folder.")
         case .otherGame(let title, let sha256, let crc32):
             let short = String(sha256.prefix(8))
             let crc = String(format: "%08X", crc32)
@@ -178,6 +208,16 @@ extension ROMCheck.Problem {
         case .archiveWithoutROM: "archive has no .sfc or .smc"
         case .archiveWithSeveralROMs: "archive holds multiple ROMs"
         case .wrongSize: "wrong file size"
+        case .discArchive: "disc in an archive"
+        case .notDisc: "not a PlayStation disc"
+        case .badCue: "unreadable .cue"
+        case .binMissing(let name): "missing \(name)"
+        case .discNotRaw: "2048-byte sectors"
+        case .otherDisc(let serial): "other disc \(serial)"
+        case .wrongDisc(let game, let sha256, let isFirstRevision):
+            "\(game.shortName) disc mismatch (sha256=\(sha256)\(isFirstRevision ? ", v1.0" : ""))"
+        case .noSpace(let bytes): "needs \(bytes) bytes free"
+        case .cannotWrite: "couldn't write the unpacked disc"
         case .otherGame(let title, let sha256, let crc32):
             "other game \"\(title)\" (sha256=\(sha256.prefix(8)) crc32=\(String(format: "%08X", crc32)))"
         case .wrongRevisionOrPatched(let game, let title, let sha256, let crc32, let reason):
@@ -231,6 +271,8 @@ nonisolated enum DataFolder {
     }
 
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
+    /// CHDs unpacked for the PlayStation games, one folder per game.
+    static var discs: URL { url.appending(path: "Discs", directoryHint: .isDirectory) }
     static var logs: URL { url.appending(path: "Logs", directoryHint: .isDirectory) }
     static var backupsRoot: URL { url.appending(path: "Backups", directoryHint: .isDirectory) }
     static var recipeUpdateCache: URL { url.appending(path: "recipe-updates.json") }

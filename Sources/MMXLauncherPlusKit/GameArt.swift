@@ -24,13 +24,17 @@ public struct GameArt: Equatable, Sendable {
     static let manualFolders = ["manuals"]
     static let imageExtensions = ["png", "jpg", "jpeg", "heic", "webp"]
 
-    /// Where front-ends keep Super Nintendo media in the player's home folder.
+    /// Where front-ends keep Super Nintendo and PlayStation media in the player's home folder.
     public static func standardRoots(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
         [
             "Emulation/Media/snes",
+            "Emulation/Media/psx",
             "ES-DE/downloaded_media/snes",
+            "ES-DE/downloaded_media/psx",
             ".emulationstation/downloaded_media/snes",
+            ".emulationstation/downloaded_media/psx",
             "Library/Application Support/RetroArch/thumbnails/Nintendo - Super Nintendo Entertainment System",
+            "Library/Application Support/RetroArch/thumbnails/Sony - PlayStation",
         ].map { home.appending(path: $0, directoryHint: .isDirectory) }
     }
 

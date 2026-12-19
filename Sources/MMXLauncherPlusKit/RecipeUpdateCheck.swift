@@ -19,7 +19,7 @@ extension BuildRecipe {
         copy.version = update.tag
         copy.release = update.tag
         copy.commit = update.commit
-        copy.snesrecompCommit = nil
+        copy.engineCommit = nil
         copy.recompUICommit = nil
         return copy
     }

@@ -1,0 +1,4 @@
+module Cchdr {
+    header "libchdr/chd.h"
+    export *
+}

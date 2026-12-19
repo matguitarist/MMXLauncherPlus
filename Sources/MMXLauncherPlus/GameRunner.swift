@@ -29,13 +29,14 @@ final class GameRunner {
     enum StartError: Error, Equatable {
         case gameMissing
         case rom(GameLaunch.ROMProblem)
+        case disc(GameLaunch.ROMProblem)
         case couldNotStart(String)
 
         var needsROM: Bool {
-            if case .rom(let problem) = self {
-                return problem != .unwritable
+            switch self {
+            case .rom(let problem), .disc(let problem): problem != .unwritable
+            case .gameMissing, .couldNotStart: false
             }
-            return false
         }
 
         var message: String {
@@ -48,6 +49,12 @@ final class GameRunner {
                 String(localized: "Your ROM has changed since it was verified. Choose it again.")
             case .rom(.unwritable):
                 String(localized: "Unable to prepare your ROM for launch. There may not be enough space on the disk.")
+            case .disc(.missing):
+                String(localized: "Your disc can’t be found. If it was moved or deleted, choose it again.")
+            case .disc(.changed):
+                String(localized: "Your disc has changed since it was verified. Choose it again.")
+            case .disc(.unwritable):
+                String(localized: "Unable to unpack your disc. There may not be enough space on the disk.")
             case .couldNotStart(let reason):
                 String(localized: "Unable to start the game: \(reason)")
             }
@@ -58,6 +65,7 @@ final class GameRunner {
         profile: Profile,
         rom source: GameLaunch.ROM,
         donorROMs: [GameLaunch.ROM] = [],
+        opensMenu: Bool = false,
         extraArguments: [String] = [],
         environment extra: [String: String] = [:],
         onExit: @escaping @MainActor (Int32) -> Void
@@ -67,10 +75,20 @@ final class GameRunner {
             throw .gameMissing
         }
 
-        do {
-            rom = try await GameLaunch.prepareROM(source, root: DataFolder.runROM)
-        } catch {
-            throw .rom(error)
+        if profile.game.isDisc {
+            let discs = DataFolder.discs
+            let result = await Task.detached(priority: .userInitiated) {
+                Result { () throws(GameLaunch.ROMProblem) in
+                    try DiscCheck.playable(source.url, kind: source.kind, game: source.game, sha256: source.sha256, discs: discs)
+                }
+            }.value
+            do { rom = .inPlace(try result.get()) } catch { throw .disc(error) }
+        } else {
+            do {
+                rom = try await GameLaunch.prepareROM(source, root: DataFolder.runROM)
+            } catch {
+                throw .rom(error)
+            }
         }
 
         let preparedDonors: GameLaunch.DonorSession
@@ -110,10 +128,13 @@ final class GameRunner {
         )
         let rom = rom
         let gameDir = profile.gameFolder
+        let arguments = profile.game.isDisc
+            ? GameLaunch.discArguments(disc: rom.url, menu: opensMenu, extra: extraArguments)
+            : GameLaunch.arguments(rom: rom.url, config: Self.config(for: profile), extra: extraArguments)
         do {
             process = try Shell.start(
                 profile.executable.path,
-                GameLaunch.arguments(rom: rom.url, config: Self.config(for: profile), extra: extraArguments),
+                arguments,
                 options: options
             ) { output in
                 let status = output.signal ?? output.status
@@ -173,7 +194,8 @@ extension RomSource {
 extension AppModel {
     var isPlaying: Bool { playStartedAt != nil || startingGame }
 
-    func play(extraArguments: [String] = [], environment: [String: String] = [:]) async {
+    /// `menu` opens a PlayStation port's own menu first, where its display, sound, controls, mods and memory cards are set.
+    func play(menu: Bool = false, extraArguments: [String] = [], environment: [String: String] = [:]) async {
         guard game == nil, !startingGame, install == nil, let profile = currentProfile else { return }
         startingGame = true
         defer { startingGame = false }
@@ -181,7 +203,7 @@ extension AppModel {
         lastGameFailure = nil
 
         guard let source = rom(for: profile.game) else {
-            playFailure = .rom(.missing)
+            playFailure = profile.game.isDisc ? .disc(.missing) : .rom(.missing)
             return
         }
 
@@ -211,6 +233,7 @@ extension AppModel {
                 profile: profile,
                 rom: launchROM,
                 donorROMs: donorLaunchROMs,
+                opensMenu: menu,
                 extraArguments: extraArguments,
                 environment: environment
             ) { [weak self] status in

@@ -68,8 +68,8 @@ extension SelfTest {
                   model.log.entries.contains { $0.source == "SelfTest" && $0.message == marker })
 
             // Kit metadata & SaveLayout.mmx
-            check("Game.allCases lists X1, X2, X3", Game.allCases == [.x1, .x2, .x3])
-            check("all three trilogy games are playable",
+            check("Game.allCases lists X1 to X6", Game.allCases == [.x1, .x2, .x3, .x4, .x5, .x6])
+            check("all six games are playable",
                   Game.allCases.allSatisfy(\.isPlayableInCurrentMilestone))
             check("donor shared resource keys match",
                   Game.x1.sharedResourceKey == nil && Game.x2.sharedResourceKey == "megaman-x.source.x2" && Game.x3.sharedResourceKey == "megaman-x.source.x3")
@@ -83,7 +83,7 @@ extension SelfTest {
                 if let url = value as? URL { links.insert(url) }
             }
             check("About links to upstream projects, PolyForm license and the controller icons",
-                  links == Set([Credits.megaManXRecomp, Credits.snesrecomp, Credits.upstreamLicenseURL, Credits.upstreamPermissionsURL, ControllerIcons.creditURL]),
+                  links == Set([Credits.megaManXRecomp, Credits.snesrecomp, Credits.psxrecomp, Credits.libchdr, Credits.upstreamLicenseURL, Credits.upstreamPermissionsURL, ControllerIcons.creditURL]),
                   "\(links)")
             check("About credits mention mstan, RetroPortingToolKit, RaphaelAzev, and Project Zero",
                   about.string.contains(Credits.recompAuthor)
@@ -100,6 +100,7 @@ extension SelfTest {
             await checkDonorROMWiringAndCleanup(model: model)
             await checkRecipeUpdateAndRebuildBanner(model: model)
             await checkLiveX1Build(model: model)
+            await checkDiscGames(model: model)
         }
     }
 
@@ -170,15 +171,15 @@ extension SelfTest {
         let x3 = BuildRecipe.current(for: .x3)
         check("BuildRecipe.current(for: .x1) pins MegaManXSNESRecomp fe7dc88e",
               x1?.commit.hasPrefix("fe7dc88e") == true
-                  && x1?.snesrecompCommit?.hasPrefix("60d8b0d8") == true
+                  && x1?.engineCommit?.hasPrefix("60d8b0d8") == true
                   && x1?.recompUICommit?.hasPrefix("78206efd") == true)
         check("BuildRecipe.current(for: .x2) pins MegaManX2Recomp 2f284a39",
               x2?.commit.hasPrefix("2f284a39") == true
-                  && x2?.snesrecompCommit?.hasPrefix("72cecbd6") == true
+                  && x2?.engineCommit?.hasPrefix("72cecbd6") == true
                   && x2?.executable == "MegaManX2SNESRecomp")
         check("BuildRecipe.current(for: .x3) pins MegamanX3SNESRecomp fbe4ea82",
               x3?.commit.hasPrefix("fbe4ea82") == true
-                  && x3?.snesrecompCommit?.hasPrefix("635c5581") == true
+                  && x3?.engineCommit?.hasPrefix("635c5581") == true
                   && x3?.executable == "MegaManX3SNESRecomp")
     }
 
@@ -328,6 +329,63 @@ extension SelfTest {
         print("[SelfTest/DonorMods] \(extracted.sorted())")
     }
 
+    /// The player's own X4, X5 and X6 discs through the whole app: choose, build, play, stop. Needs the real discs and about
+    /// two minutes a game, so it only runs when asked.
+    private static func checkDiscGames(model: AppModel) async {
+        let env = ProcessInfo.processInfo.environment
+        for (game, variable) in [(Game.x4, "MMX_X4_DISC_PATH"), (.x5, "MMX_X5_DISC_PATH"), (.x6, "MMX_X6_DISC_PATH")] {
+            guard env["APP_SELFTEST_BUILD"] == "1", let path = env[variable] else {
+                skip("live \(game.displayName) build: set APP_SELFTEST_BUILD=1 and \(variable)")
+                continue
+            }
+            let clock = ContinuousClock()
+            let checking = clock.now
+            await model.choose(URL(fileURLWithPath: path), on: game)
+            let checked = clock.now - checking
+            if case .failed(let problem, _) = model.welcomeState(for: game) {
+                check("\(game.displayName): the disc is accepted", false, problem.message)
+                continue
+            }
+            let building = clock.now
+            model.startInstall(for: game)
+            while model.installTask != nil { try? await Task.sleep(for: .milliseconds(200)) }
+            let built = clock.now - building
+            guard let profile = model.newestProfile(of: game) else {
+                check("\(game.displayName): builds from the disc", false, model.install?.failure ?? "no profile")
+                model.install = nil
+                continue
+            }
+            check("\(game.displayName): builds from the disc", true)
+            let leftovers = ["build", "mm\(game.rawValue)/\(game.bootFile ?? "")"].filter {
+                FileManager.default.fileExists(atPath: DataFolder.buildRoot.appending(path: "Sources/\(BuildRecipe.current(for: game)!.folderName)/\($0)").path)
+            }
+            check("\(game.displayName): nothing made from the disc is left in the build folder", leftovers.isEmpty, "\(leftovers)")
+
+            model.activeGame = game
+            model.selection = profile.uuid
+            await model.play()
+            let log = model.game?.log
+            func text() -> String { log.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
+            for _ in 0..<60 where model.isPlaying && !text().contains("end=game_entry") { try? await Task.sleep(for: .milliseconds(500)) }
+            try? await Task.sleep(for: .seconds(5))
+            check("\(game.displayName): the game starts from the disc and keeps running",
+                  model.isPlaying && text().contains("end=game_entry"), "\(String(describing: model.playFailure)) \(text().suffix(2000))")
+            model.stopGame()
+            for _ in 0..<200 where model.isPlaying { try? await Task.sleep(for: .milliseconds(50)) }
+            check("\(game.displayName): Stop ends it, with its memory card in the profile",
+                  !model.isPlaying && FileManager.default.fileExists(atPath: profile.savesFolder.appending(path: "card1.mcd").path))
+            print("[SelfTest/Disc] \(game.displayName): checked in \(checked), built in \(built)")
+        }
+        try? model.context.delete(model: Profile.self)
+        try? model.context.delete(model: RomSource.self)
+        try? model.context.save()
+        model.selection = nil
+        model.lastGameFailure = nil
+        model.playFailure = nil
+        model.activeGame = .x1
+        model.sidebar = .x1
+    }
+
     private static func checkBuildTools() {
         let fm = FileManager.default
         let toolsRoot = URL(fileURLWithPath: "/tmp/MMXLauncherPlus-self-tools-\(UUID().uuidString)", isDirectory: true)
@@ -392,7 +450,7 @@ extension SelfTest {
                 game: .x1,
                 repoURL: BuildRecipe.x1.repoURL,
                 commit: BuildRecipe.x1.commit,
-                snesrecompCommit: BuildRecipe.x1.snesrecompCommit,
+                engineCommit: BuildRecipe.x1.engineCommit,
                 recompUICommit: BuildRecipe.x1.recompUICommit
             )
             return GameBuilder.BuiltGame(

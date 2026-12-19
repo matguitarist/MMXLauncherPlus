@@ -34,6 +34,9 @@ struct ContentView: View {
             case .x1: PlayPage(game: .x1)
             case .x2: PlayPage(game: .x2)
             case .x3: PlayPage(game: .x3)
+            case .x4: PlayPage(game: .x4)
+            case .x5: PlayPage(game: .x5)
+            case .x6: PlayPage(game: .x6)
             case .profiles: ProfilesPage()
             case .log: LogPage()
             }
@@ -53,6 +56,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case x1 = "play-x1"
     case x2 = "play-x2"
     case x3 = "play-x3"
+    case x4 = "play-x4"
+    case x5 = "play-x5"
+    case x6 = "play-x6"
     case profiles
     case log
 
@@ -63,6 +69,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .x1: self = .x1
         case .x2: self = .x2
         case .x3: self = .x3
+        case .x4: self = .x4
+        case .x5: self = .x5
+        case .x6: self = .x6
         }
     }
 
@@ -71,6 +80,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .x1: .x1
         case .x2: .x2
         case .x3: .x3
+        case .x4: .x4
+        case .x5: .x5
+        case .x6: .x6
         case .profiles, .log: nil
         }
     }
@@ -83,6 +95,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .x1: Game.x1.displayName
         case .x2: Game.x2.displayName
         case .x3: Game.x3.displayName
+        case .x4: Game.x4.displayName
+        case .x5: Game.x5.displayName
+        case .x6: Game.x6.displayName
         case .profiles: String(localized: "Profiles")
         case .log: String(localized: "Log")
         }
@@ -90,7 +105,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .x1, .x2, .x3: "play.fill"
+        case .x1, .x2, .x3, .x4, .x5, .x6: "play.fill"
         case .profiles: "square.stack"
         case .log: "doc.text.magnifyingglass"
         }
@@ -119,7 +134,7 @@ struct PlayPage: View {
                 WelcomePage(game: game)
             }
         }
-        .fileImporter(isPresented: $model.showChooser, allowedContentTypes: WelcomePage.romTypes) { result in
+        .fileImporter(isPresented: $model.showChooser, allowedContentTypes: game.isDisc ? WelcomePage.discTypes : WelcomePage.romTypes) { result in
             if case .success(let url) = result {
                 Task { await model.choose(url, on: game) }
             }
@@ -212,7 +227,9 @@ struct ProfileSummary: View {
             Button("Stop", role: .destructive) { model.stopGame() }
             Button("Keep Playing", role: .cancel) {}
         } message: {
-            Text("Progress since your last password save or save state is lost.")
+            Text(profile.game.isDisc
+                ? String(localized: "Progress since your last memory card save is lost.")
+                : String(localized: "Progress since your last password save or save state is lost."))
         }
         .sheet(item: $model.logSheet) { item in
             GameLogSheet(log: item.log, profileName: item.profileName, parser: GameReport.parser)
@@ -241,19 +258,27 @@ struct ProfileSummary: View {
             .disabled(!canRebuild)
             .help(
                 model.rom(for: profile.game) == nil
-                    ? String(localized: "Choose a verified ROM first")
+                    ? (profile.game.isDisc ? String(localized: "Choose a verified disc first") : String(localized: "Choose a verified ROM first"))
+                    : profile.game.isDisc
+                    ? String(localized: "Rebuild this profile in place while keeping its memory cards, settings, and mods")
                     : String(localized: "Rebuild this profile in place while keeping saves, config.ini, and mods")
             )
 
-            Button("Mods…", systemImage: "puzzlepiece.extension") {
-                model.modsFor = profile
+            if profile.game.isDisc {
+                GameMenuButton(profile: profile)
+            } else {
+                Button("Mods…", systemImage: "puzzlepiece.extension") {
+                    model.modsFor = profile
+                }
+                .help("Configure preloaded mods for this profile")
             }
-            .help("Configure preloaded mods for this profile")
 
             Button("Save Backups…", systemImage: "archivebox") {
                 model.backupsFor = profile
             }
-            .help("Back up or restore mmx-password.srm and save states (⇧⌘B)")
+            .help(profile.game.isDisc
+                ? String(localized: "Back up or restore this profile’s memory cards (⇧⌘B)")
+                : String(localized: "Back up or restore mmx-password.srm and save states (⇧⌘B)"))
 
             Button("Game Log…", systemImage: "doc.text") {
                 model.showGameLog(for: profile)
@@ -295,12 +320,14 @@ struct ProfileSummary: View {
             }
         }
 
-        AchievementsSummaryRow(
-            library: model.achievements,
-            key: profile.game,
-            words: AchievementsLibrary<Game>.words(profile.game),
-            appearance: AchievementsLibrary<Game>.appearance
-        )
+        if !profile.game.retroAchievementsHash.isEmpty {
+            AchievementsSummaryRow(
+                library: model.achievements,
+                key: profile.game,
+                words: AchievementsLibrary<Game>.words(profile.game),
+                appearance: AchievementsLibrary<Game>.appearance
+            )
+        }
 
         HStack(spacing: Space.lg) {
             if let manual = art.manual {
@@ -311,7 +338,7 @@ struct ProfileSummary: View {
             Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([profile.gameFolder])
             }
-            Button("ROM Setup") {
+            Button(profile.game.isDisc ? String(localized: "Disc Setup") : String(localized: "ROM Setup")) {
                 model.forceWelcome = true
             }
         }
@@ -355,6 +382,22 @@ struct ProfileSummary: View {
             .keyboardShortcut(.defaultAction)
             .help("Start \(profile.game.displayName) (⌘R)")
         }
+    }
+}
+
+/// Opens a PlayStation port's own menu, the only place its display, sound, controls, mods and memory cards are set.
+struct GameMenuButton: View {
+    @Environment(AppModel.self) private var model
+    let profile: Profile
+
+    var body: some View {
+        Button("Game Menu…", systemImage: "slider.horizontal.3") {
+            model.activeGame = profile.game
+            model.selection = profile.uuid
+            Task { await model.play(menu: true) }
+        }
+        .disabled(model.isPlaying || model.install != nil || model.rom(for: profile.game) == nil)
+        .help("Open the game’s own menu to change its display, sound, controls, mods, and memory cards")
     }
 }
 
@@ -517,6 +560,32 @@ enum SeedData {
 
             model.selection = main.uuid
         }
+        if model.rom(for: .x4) == nil {
+            model.context.insert(
+                RomSource(
+                    game: .x4,
+                    url: URL(fileURLWithPath: "/Users/Shared/ROMs/Mega Man X4 (USA).chd"),
+                    kind: .chd,
+                    sha256: Game.x4.expectedSHA256
+                )
+            )
+            model.welcomeStates[.x4] = .ready
+            let x4 = Profile(name: "Mega Man X4", gameVersion: BuildRecipe.x4.version, game: .x4)
+            x4.installedAt = Date(timeIntervalSince1970: 1_794_000_000)
+            x4.lastPlayedAt = Date.now.addingTimeInterval(-6 * 86400)
+            x4.playTime = 5400
+            model.context.insert(x4)
+            seedProfileFiles(for: x4)
+            model.context.insert(
+                RomSource(
+                    game: .x5,
+                    url: URL(fileURLWithPath: "/Users/Shared/ROMs/Mega Man X5 (USA).cue"),
+                    kind: .cue,
+                    sha256: Game.x5.expectedSHA256
+                )
+            )
+            model.welcomeStates[.x5] = .ready
+        }
         try? model.context.save()
 
         let log = model.log
@@ -540,6 +609,10 @@ enum SeedData {
         if !fm.fileExists(atPath: exec.path) {
             try? Data("#!/bin/sh\nexit 0\n".utf8).write(to: exec)
             try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exec.path)
+        }
+        if profile.game.isDisc {
+            try? Data(repeating: 0, count: 131_072).write(to: profile.savesFolder.appending(path: "card1.mcd"))
+            return
         }
         let config = game.appending(path: "config.ini")
         if !fm.fileExists(atPath: config.path) {

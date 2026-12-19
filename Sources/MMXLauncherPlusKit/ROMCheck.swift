@@ -12,6 +12,10 @@ public enum ROMCheck {
         case file
         case zip
         case sevenZip = "7z"
+        /// PlayStation discs: a .cue with its .bin, a raw .bin, or a compressed .chd.
+        case cue
+        case bin
+        case chd
     }
 
     /// Result of verifying a matching trilogy ROM.
@@ -69,11 +73,26 @@ public enum ROMCheck {
         case wrongSize
         case otherGame(title: String, sha256: String, crc32: UInt32)
         case wrongRevisionOrPatched(game: Game, title: String, sha256: String, crc32: UInt32, reason: MismatchReason)
+        /// A PlayStation disc in a .zip or .7z: the port reads the disc while playing, so it has to be unpacked.
+        case discArchive
+        case notDisc
+        case badCue
+        /// The .cue names a .bin that isn't there.
+        case binMissing(String)
+        /// 2048-byte sectors, as in an .iso or a CHD made from one. The ports need the raw sectors.
+        case discNotRaw
+        /// Another PlayStation game, or another region of these.
+        case otherDisc(serial: String)
+        /// The right game, but another revision or a changed copy.
+        case wrongDisc(Game, sha256: String, isFirstRevision: Bool)
+        /// Unpacking a CHD needs this many bytes.
+        case noSpace(Int64)
+        case cannotWrite
 
         /// The trilogy game recognized from the SNES internal header, when applicable.
         public var recognizedGame: Game? {
             switch self {
-            case .wrongRevisionOrPatched(let game, _, _, _, _):
+            case .wrongRevisionOrPatched(let game, _, _, _, _), .wrongDisc(let game, _, _):
                 game
             default:
                 nil
@@ -117,17 +136,22 @@ public enum ROMCheck {
         Dictionary(uniqueKeysWithValues: Game.allCases.map { ($0, $0.expectedSHA256) })
     }
 
-    /// Verifies a `.sfc`, `.smc`, `.zip`, or `.7z` file at `url` without copying it permanently.
+    /// Verifies a `.sfc`, `.smc`, `.zip`, or `.7z` file at `url` without copying it permanently, or a PlayStation disc
+    /// with `DiscCheck`, which unpacks a matching CHD into `discs`.
     ///
     /// Matches against all supported trilogy games (`X1`, `X2`, `X3`) so cross-game drops are
     /// detected cleanly; `expectedGame` provides context when diagnosing mismatches.
     public static func verify(
         url: URL,
         expectedGame: Game? = nil,
-        expectedHashes: [Game: String]? = nil
+        expectedHashes: [Game: String]? = nil,
+        discs: URL? = nil
     ) async throws(Problem) -> VerifiedROM {
         let hashes = expectedHashes ?? defaultExpectedHashes
         let ext = url.pathExtension.lowercased()
+        if DiscCheck.extensions.contains(ext) {
+            return try DiscCheck.verify(url: url, discs: discs, expectedHashes: hashes)
+        }
 
         if romExtensions.contains(ext) {
             guard let size = fileSize(url) else { throw .unreadable }
@@ -149,8 +173,9 @@ public enum ROMCheck {
         switch ext {
         case "zip": kind = .zip
         case "7z": kind = .sevenZip
-        default: throw .notROM
+        default: throw expectedGame?.isDisc == true ? .notDisc : .notROM
         }
+        if expectedGame?.isDisc == true { throw .discArchive }
 
         let (member, data) = try await readSingleROM(from: url, kind: kind)
         let result = try verify(data: data, expectedGame: expectedGame, expectedHashes: hashes)
@@ -257,7 +282,7 @@ public enum ROMCheck {
         let entries: [String]
         do {
             entries = switch kind {
-            case .file: []
+            case .file, .cue, .bin, .chd: []
             case .zip: try Zip.names(url)
             case .sevenZip: try await AnyArchive.names(url)
             }
@@ -277,7 +302,7 @@ public enum ROMCheck {
         let member = romEntries[0]
         do {
             let data: Data = switch kind {
-            case .file: try Data(contentsOf: url, options: .mappedIfSafe)
+            case .file, .cue, .bin, .chd: try Data(contentsOf: url, options: .mappedIfSafe)
             case .zip: try await Zip.read(member, from: url, limit: maxBytes)
             case .sevenZip: try await AnyArchive.read(member, from: url, limit: maxBytes)
             }

@@ -1,8 +1,8 @@
 # MMX Launcher Plus (`MMXLauncherPlus`)
 
-A native Apple silicon Mac launcher in SwiftUI that builds, updates, and plays `mstan`'s `snesrecomp` static
-recompilations of the SNES *Mega Man X* trilogy (*Mega Man X*, *Mega Man X2*, and *Mega Man X3*) on the player's
-own Mac from their own `.sfc`/`.smc` ROMs, keeping saves, settings, and mods isolated across profiles. A sibling of
+A native Apple silicon Mac launcher in SwiftUI that builds, updates, and plays `mstan`'s static recompilations of
+*Mega Man X* to *X3* (SNES, `snesrecomp`) and *Mega Man X4* to *X6* (PlayStation, `psxrecomp`) on the player's
+own Mac from their own `.sfc`/`.smc` ROMs and `.chd`/`.cue`/`.bin` discs, keeping saves, settings, and mods isolated across profiles. A sibling of
 SM Launcher Plus, Metroid Advance Launcher Plus, Chrono Launcher Plus, and Oracle Launcher Plus.
 
 Shared rules for my Mac apps (build and check, design rules, skills, git):
@@ -14,7 +14,8 @@ Shared rules for how every project is laid out and named:
 ## Layout
 
 - `Sources/MMXLauncherPlus/` the app. `App.swift` has the window, menus, and `Models.swift` has SwiftData models and `Store`.
-- `Sources/MMXLauncherPlusKit/` the SNES / `snesrecomp` logic: the trilogy games (`Game.swift`), save layout
+- `Vendor/libchdr` reads CHD discs (see `Vendor/README.md`).
+- `Sources/MMXLauncherPlusKit/` the `snesrecomp` and `psxrecomp` logic: the games (`Game.swift`), save layout
   (`SaveLayout+Game.swift`), and credits (`Credits.swift`).
   Tests in `Tests/MMXLauncherPlusKitTests/`.
 - Shared kits: `AppShellKit`, `LauncherKit`, `LogKit`, `ProcessKit`, `ArchiveKit`, `DownloadKit`, `FileKit`,
@@ -36,11 +37,26 @@ Shared rules for how every project is laid out and named:
 - **Two kinds of update.** A newer pinned recipe (`BuildRecipe`, number `2026.12.19.1`, tested here) is offered first; then an
   upstream release ahead of the pinned commit (`LauncherKit.EngineUpdateCheck`, the version is its tag, `v2.4.20`).
   When moving a pin, set `release` too and add the old recipe number to `BuildRecipe.release(ofVersion:game:)`.
-- **PolyForm Noncommercial 1.0.0.** Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`, and
-  `snesrecomp` are licensed under PolyForm Noncommercial 1.0.0; `MMXLauncherPlus` is MIT and ships no ROMs,
+- **PolyForm Noncommercial 1.0.0.** Upstream `MegaManXSNESRecomp`, `MegaManX2Recomp`, `MegamanX3SNESRecomp`,
+  `MegaManX5Recomp`, `MegaManX6Recomp`, `snesrecomp`, and `psxrecomp` (but not `MegaManX4Recomp`, MIT) are licensed under PolyForm Noncommercial 1.0.0; `MMXLauncherPlus` is MIT and ships no ROMs,
   generated C, or copyrighted assets.
 
+## How `psxrecomp` differs (X4, X5, X6: `Game.isDisc`)
+
+- **The raw disc is the identity.** `DiscCheck` hashes every 2352-byte sector, never the CHD file. X6 needs v1.1; v1.0 is
+  common and often named "(Rev 1)". A CHD is unpacked once into `<DataFolder>/Discs/<game>/`, since the port rehashes the
+  disc at each start: 49 s from X4's CHD, 8 s from a .bin. Keep it.
+- **Build** (`GameBuilder+Disc.swift`): take the boot program off the disc, `psxrecomp-game --config game.toml`, then CMake
+  target `psx-runtime`. No Rust, no BIOS dump (OpenBIOS). `-DFMT_CONSTEVAL=` is needed with Xcode 26's clang. Sources must be
+  a real git checkout with submodules.
+- **The game folder is the port's working folder**: `saves/card1.mcd`, `settings.toml`, `keybinds.ini`, `input.ini`,
+  `mods/state.toml`, `mods/installed/`. Display, sound, controls, and mods are set in the port's own menu (`--launcher`,
+  the Game Menu button), not in Settings. X5 gets a `state.toml` that turns split-screen co-op off.
+- **Updates**: X4 and X6 publish only prereleases, which `EngineUpdateCheck` ignores, so they only get tested recipes.
+
 ## Checks specific to this app
+
+- Live disc builds: `APP_SELFTEST_BUILD=1 MMX_X4_DISC_PATH=… MMX_X5_DISC_PATH=… MMX_X6_DISC_PATH=… tools/selftest.sh`.
 
 - `APP_SNAPSHOT_CONTROLLER="Pro Controller;Stadia Controller" tools/snap.sh` shows Settings › Controls as with those
   controllers connected, the first in use (ControllerKit guesses the family from the name); empty for none.

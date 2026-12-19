@@ -375,6 +375,9 @@ public enum ModCatalog {
                     defaultEnabled: false
                 ),
             ]
+        // The PlayStation ports list their mods in their own menu.
+        case .x4, .x5, .x6:
+            return []
         case .x2, .x3:
             let prefix = game == .x2 ? "megaman-x2" : "megaman-x3"
             return [

@@ -12,6 +12,7 @@ struct WelcomePage: View {
         .zip,
         UTType(filenameExtension: "7z"),
     ].compactMap { $0 }
+    static let discTypes: [UTType] = DiscCheck.extensions.sorted().compactMap { UTType(filenameExtension: $0) }
 
     var body: some View {
         @Bindable var model = model
@@ -115,14 +116,16 @@ struct WelcomePage: View {
                 .disabled(isChecking(state))
 
                 if existingROM != nil, case .failed = state {
-                    Button("Keep Current ROM") {
+                    Button(game.isDisc ? String(localized: "Keep Current Disc") : String(localized: "Keep Current ROM")) {
                         model.dismissFailedCheck(for: game)
                     }
                     .buttonStyle(.borderless)
                 }
             }
 
-            Text("Expected: \(game.romTitle) (.sfc, .smc, .zip, or .7z). Your ROM stays where it is and is never copied permanently.")
+            Text(game.isDisc
+                ? String(localized: "Expected: \(game.romTitle) (.chd, .cue with its .bin, or .bin). Your disc stays where it is. A CHD is also unpacked into the data folder, about 600 MB, so the game starts quickly.")
+                : String(localized: "Expected: \(game.romTitle) (.sfc, .smc, .zip, or .7z). Your ROM stays where it is and is never copied permanently."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -154,20 +157,22 @@ struct WelcomePage: View {
     private func dropTitle(for state: WelcomeState) -> String {
         switch state {
         case .empty:
-            String(localized: "Drop your \(game.displayName) ROM here, or choose it.")
+            game.isDisc
+                ? String(localized: "Drop your \(game.displayName) disc here, or choose it.")
+                : String(localized: "Drop your \(game.displayName) ROM here, or choose it.")
         case .checking:
-            String(localized: "Checking your ROM…")
+            game.isDisc ? String(localized: "Checking your disc… This can take half a minute.") : String(localized: "Checking your ROM…")
         case .failed(let problem, _):
             problem.message
         case .ready:
-            String(localized: "\(game.romTitle) verified")
+            game.isDisc ? String(localized: "Verified disc: \(game.romTitle)") : String(localized: "\(game.romTitle) verified")
         }
     }
 
     private func dropDetail(for state: WelcomeState) -> String? {
         switch state {
         case .empty:
-            String(localized: ".sfc, .smc, or a .zip or .7z holding one")
+            game.isDisc ? String(localized: ".chd, .cue with its .bin, or .bin") : String(localized: ".sfc, .smc, or a .zip or .7z holding one")
         case .checking(let name), .failed(_, let name):
             name
         case .ready:
@@ -179,7 +184,7 @@ struct WelcomePage: View {
         if case .failed = state {
             return String(localized: "Choose Another…")
         }
-        return String(localized: "Choose ROM…")
+        return game.isDisc ? String(localized: "Choose Disc…") : String(localized: "Choose ROM…")
     }
 
     private func announcement(for state: WelcomeState) -> String {
@@ -201,7 +206,7 @@ private struct VerifiedROMCard: View {
                     .foregroundStyle(.green)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("\(game.romTitle) verified")
+                    Text(game.isDisc ? String(localized: "Verified disc: \(game.romTitle)") : String(localized: "\(game.romTitle) verified"))
                         .font(.headline)
                     Text(displayFileName)
                         .font(.subheadline)
@@ -210,7 +215,7 @@ private struct VerifiedROMCard: View {
                         .truncationMode(.middle)
                 }
                 Spacer(minLength: Space.sm)
-                Tag(text: rom.kind.badgeLabel, symbol: rom.kind == .file ? "doc" : "doc.zipper")
+                Tag(text: rom.kind.badgeLabel, symbol: game.isDisc ? "opticaldisc" : rom.kind == .file ? "doc" : "doc.zipper")
             }
 
             Text(rom.url.path)
@@ -221,12 +226,7 @@ private struct VerifiedROMCard: View {
                 .textSelection(.enabled)
 
             HStack(spacing: Space.sm) {
-                Tag(
-                    text: rom.hasCopierHeader
-                        ? String(localized: "512-byte SMC header stripped")
-                        : String(localized: "Unheadered SNES ROM"),
-                    symbol: "doc.plaintext"
-                )
+                Tag(text: formatLabel, symbol: game.isDisc ? "opticaldisc" : "doc.plaintext")
                 Tag(text: String(localized: "SHA-256 \(rom.shortSHA256)"), symbol: "lock.shield")
             }
 
@@ -248,12 +248,12 @@ private struct VerifiedROMCard: View {
             .cardBackground(Radius.control)
 
             HStack(spacing: Space.md) {
-                Button("Change ROM…") {
+                Button(game.isDisc ? String(localized: "Change Disc…") : String(localized: "Change ROM…")) {
                     model.showChooser = true
                 }
                 .controlSize(.regular)
 
-                Button("Remove ROM", role: .destructive) {
+                Button(game.isDisc ? String(localized: "Remove Disc") : String(localized: "Remove ROM"), role: .destructive) {
                     model.removeROM(for: game)
                 }
                 .controlSize(.regular)
@@ -286,6 +286,15 @@ private struct VerifiedROMCard: View {
         } isTargeted: { dropTargeted = $0 }
     }
 
+    private var formatLabel: String {
+        if game.isDisc {
+            return rom.kind == .chd ? String(localized: "Unpacked for quick starts") : String(localized: "Played where it is")
+        }
+        return rom.hasCopierHeader
+            ? String(localized: "512-byte SMC header stripped")
+            : String(localized: "Unheadered SNES ROM")
+    }
+
     private var displayFileName: String {
         rom.member.isEmpty ? rom.name : "\(rom.name) › \(rom.member)"
     }
@@ -295,13 +304,16 @@ private struct VerifiedROMCard: View {
             return String(localized: "Built \(profile.gameVersion)")
         }
         return game.isPlayableInCurrentMilestone
-            ? String(localized: "Ready to build")
+            ? (game.isDisc ? String(localized: "Disc ready to build") : String(localized: "Ready to build"))
             : String(localized: "Ready for X1 mods — playable in M2")
     }
 
     private var nextStepSubtitle: String {
         if model.newestProfile(of: game) != nil {
             return String(localized: "Your built profile is ready in Profiles. You can build another copy anytime.")
+        }
+        if game.isDisc {
+            return String(localized: "Your disc stays where it is. Click Build \(game.displayName) to compile the native Apple Silicon port.")
         }
         if game.isPlayableInCurrentMilestone {
             if let key = game.sharedResourceKey {
@@ -356,6 +368,9 @@ private struct CrossGameNoticeBanner: View {
     }
 
     private var headline: String {
+        if notice.savedGame.isDisc {
+            return String(localized: "Saved your \(notice.savedGame.displayName) disc to its own page (\(notice.pageGame.displayName) unchanged).")
+        }
         if notice.savedGame == .x1 {
             return String(localized: "Saved \(notice.savedGame.displayName) ROM to its slot (\(notice.pageGame.displayName) unchanged).")
         }

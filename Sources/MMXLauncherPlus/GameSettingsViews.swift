@@ -34,7 +34,9 @@ struct SettingsProfilePicker: View {
         if let selectedProfile {
             ProfileSettingsSection(profiles: profiles, current: selectedProfile, isPlaying: model.isPlaying,
                                    title: label(for:),
-                                   note: Text("Saved to config.ini for \(selectedProfile.name). Changes apply the next time you play.")) { picked in
+                                   note: selectedProfile.game.isDisc
+                                       ? Text("\(selectedProfile.name) keeps its own settings.")
+                                       : Text("Saved to config.ini for \(selectedProfile.name). Changes apply the next time you play.")) { picked in
                 model.activeGame = picked.game
                 model.selection = picked.uuid
             }
@@ -64,6 +66,22 @@ struct SettingsProfilePicker: View {
     }
 }
 
+/// Shown in place of the settings for a PlayStation game.
+struct GameMenuSection: View {
+    let profile: Profile
+
+    var body: some View {
+        Section {
+            LabeledContent {
+                GameMenuButton(profile: profile)
+            } label: {
+                Text("Settings are in the game’s menu")
+                Text("\(profile.game.displayName) has its own menu for display, sound, controls, and mods.")
+            }
+        }
+    }
+}
+
 // MARK: - Display
 
 struct DisplaySettingsView: View {
@@ -79,7 +97,9 @@ struct DisplaySettingsView: View {
 
     var body: some View {
         SettingsProfilePicker(profiles: profiles, selectedProfile: selectedProfile)
-        if let profile = selectedProfile {
+        if let profile = selectedProfile, profile.game.isDisc {
+            GameMenuSection(profile: profile)
+        } else if let profile = selectedProfile {
             form
                 .task(id: SettingsLoadKey(profile: profile.uuid, playing: model.isPlaying)) { load(profile) }
                 .onChange(of: settings) { old, new in
@@ -169,7 +189,9 @@ struct SoundSettingsView: View {
 
     var body: some View {
         SettingsProfilePicker(profiles: profiles, selectedProfile: selectedProfile)
-        if let profile = selectedProfile {
+        if let profile = selectedProfile, profile.game.isDisc {
+            GameMenuSection(profile: profile)
+        } else if let profile = selectedProfile {
             form
                 .task(id: SettingsLoadKey(profile: profile.uuid, playing: model.isPlaying)) { load(profile) }
                 .onChange(of: settings) { old, new in
@@ -254,7 +276,9 @@ struct ControlsSettingsView: View {
 
     var body: some View {
         SettingsProfilePicker(profiles: profiles, selectedProfile: selectedProfile)
-        if let profile = selectedProfile {
+        if let profile = selectedProfile, profile.game.isDisc {
+            GameMenuSection(profile: profile)
+        } else if let profile = selectedProfile {
             form
                 .task(id: SettingsLoadKey(profile: profile.uuid, playing: model.isPlaying)) { load(profile) }
                 .onChange(of: settings) { old, new in
