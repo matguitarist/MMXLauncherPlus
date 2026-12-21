@@ -1,5 +1,6 @@
+import CoreGraphics
 import Foundation
-import ImageIO
+import PictureKit
 
 /// The player's own pictures and manual for a SNES *Mega Man X* game, from their emulation
 /// front-end's media folder. Read in place, never copied.
@@ -22,7 +23,7 @@ public struct GameArt: Equatable, Sendable {
     static let logoFolders = ["logos", "wheel", "marquees", "Named_Logos"]
     static let boxFolders = ["2dboxes", "covers", "boxart", "box2dfront", "Named_Boxarts", "3dboxes"]
     static let manualFolders = ["manuals"]
-    static let imageExtensions = ["png", "jpg", "jpeg", "heic", "webp"]
+    static let imageExtensions = PictureFile.imageExtensions
 
     /// Where front-ends keep Super Nintendo and PlayStation media in the player's home folder.
     public static func standardRoots(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
@@ -80,15 +81,6 @@ public struct GameArt: Equatable, Sendable {
     }
 
     public static func image(at url: URL, maxPixels: Int) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else {
-            return nil
-        }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-            kCGImageSourceShouldCacheImmediately: true,
-        ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        Pictures.thumbnail(at: url, maxPixels: maxPixels)
     }
 }

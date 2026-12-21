@@ -25,6 +25,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.2.0"),
         // Controllers, their buttons' names and icons, shared by my apps.
         .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.8.0"),
+        // Game art thumbnails decoded off the main thread, preferring HEIC.
+        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.4.0"),
     ],
     targets: [
         // Reads CHD disc images. See Vendor/README.md.
@@ -41,6 +43,7 @@ let package = Package(
                 .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
                 .product(name: "ControllerKit", package: "ControllerKit"),
+                .product(name: "PictureKit", package: "PictureKit"),
             ]
         ),
         .executableTarget(
