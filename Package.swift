@@ -18,7 +18,7 @@ let package = Package(
         // Build tools (CMake, Ninja, standalone Python) downloaded and verified against SHA-256.
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
         // Moving the data folder to another disk without losing a file.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's lines and exit code, the snapshots and the /tmp guard.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // RetroAchievements sign-in and each game's achievements, shared with Attic.
