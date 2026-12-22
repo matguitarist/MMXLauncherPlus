@@ -1,8 +1,15 @@
 # MMX Launcher Plus
 
+> [Version française](README.fr.md)
+
 A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mstan)’s static recompilations of *Mega Man X*, *X2*, and *X3* (Super Nintendo, `snesrecomp`) and *Mega Man X4*, *X5*, and *X6* (PlayStation, `psxrecomp`) on your own Mac from your own ROMs and discs, keeping saves, settings, and mods isolated across profiles.
 
-[Download the latest release](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg) · [Français](README.fr.md)
+**[Download MMX Launcher Plus](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg)** · macOS 26 or later, Apple silicon.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="MMX Launcher Plus Play page for Mega Man X with donor ROM status">
+</picture>
 
 ## What it does
 
@@ -12,6 +19,11 @@ A native Apple silicon Mac launcher that builds [`mstan`](https://github.com/mst
 - **Updates the games**: says when a port has a new release on GitHub, shows what changed, and rebuilds your profile with it in one click, keeping saves, settings, and mods.
 - **Profiles & saves**: keep separate profiles per game with isolated `config.ini`, `mmx-password.srm`, save states, and automatic save backups.
 - **Donor ROMs for X1 mods**: verified X2 and X3 ROMs wire into X1’s Zero, Saber Zero, Co-op, and X2/X3 Weapons & Armor mods automatically.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/profiles-dark.webp">
+  <img src="docs/screenshots/profiles-light.webp" alt="MMX Launcher Plus Profiles view">
+</picture>
 
 ## Build from source
 

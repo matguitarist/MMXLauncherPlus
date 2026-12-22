@@ -1,8 +1,15 @@
 # MMX Launcher Plus
 
+> [English version](README.md)
+
 Un lanceur natif pour Mac Apple Silicon qui compile les recompilations statiques de [`mstan`](https://github.com/mstan) pour *Mega Man X*, *X2* et *X3* (Super Nintendo, `snesrecomp`) ainsi que *Mega Man X4*, *X5* et *X6* (PlayStation, `psxrecomp`) directement sur votre Mac à partir de vos propres ROM et disques, en gardant sauvegardes, réglages et mods isolés par profil.
 
-[Télécharger la dernière version](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg) · [English](README.md)
+**[Télécharger MMX Launcher Plus](https://github.com/matguitarist/MMXLauncherPlus/releases/latest/download/MMXLauncherPlus.dmg)** · macOS 26 ou plus récent, Apple Silicon.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="Page Jouer de MMX Launcher Plus pour Mega Man X">
+</picture>
 
 ## Ce qu’il fait
 
