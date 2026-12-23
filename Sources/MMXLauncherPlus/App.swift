@@ -26,6 +26,10 @@ struct MMXLauncherPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel(container: Store.makeContainer())
 
+    init() {
+        ThemeStore.configure(brand: AccentOption(id: "brand", name: "X-Buster Cobalt", shades: .init(light: 0x64A8FF, base: 0x1464D2, deep: 0x0D4AA6)))
+    }
+
     var body: some Scene {
         Window("MMX Launcher Plus", id: "main") {
             ContentView()
