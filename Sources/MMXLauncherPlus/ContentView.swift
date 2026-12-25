@@ -142,17 +142,6 @@ struct PlayPage: View {
     }
 }
 
-struct ScrollsWhenTall: ViewModifier {
-    func body(content: Content) -> some View {
-        GeometryReader { proxy in
-            ScrollView {
-                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-    }
-}
-
 /// Full Play page for a built profile: profile picker, Play/Stop, stats, Rebuild, Save Backups, Game Log, and crash banner.
 struct ProfileSummary: View {
     @Environment(AppModel.self) private var model
@@ -216,7 +205,7 @@ struct ProfileSummary: View {
             }
         }
         .padding(Space.section)
-        .modifier(ScrollsWhenTall())
+        .scrollsWhenTall()
         .background {
             if let backdrop = art.backdrop {
                 ArtBackdrop(url: backdrop)

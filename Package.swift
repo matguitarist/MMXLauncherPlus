@@ -8,7 +8,7 @@ let package = Package(
         // Profile names and files, save backups, upstream updates, shared by my game launchers.
         .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.10.0"),
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.5.0"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.5.1"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.8.0"),
         // Runs git, cmake, ninja, cargo, snesrecomp, and the games with output read safely.
