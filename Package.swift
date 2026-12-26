@@ -20,7 +20,7 @@ let package = Package(
         // Moving the data folder to another disk without losing a file.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.5.0"),
         // The self-test's lines and exit code, the snapshots and the /tmp guard.
-        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.4.1"),
         // RetroAchievements sign-in and each game's achievements, shared with Attic.
         .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.3.0"),
         // Controllers, their buttons' names and icons, shared by my apps.

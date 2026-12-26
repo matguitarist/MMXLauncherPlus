@@ -101,6 +101,7 @@ extension SelfTest {
             await checkRecipeUpdateAndRebuildBanner(model: model)
             await checkLiveX1Build(model: model)
             await checkDiscGames(model: model)
+            await checkSidebar(model: model)
         }
     }
 
