@@ -1,5 +1,5 @@
 {
-  "originHash" : "e80f51ff32f14d2192aa333a421c06652c1fa74541046fc39f7ae24235078651",
+  "originHash" : "7fd58d1ef3674320c8f3aed53e5c8fbb56f87c9562a877af3728b54dab1d5832",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ArchiveKit",
       "state" : {
-        "revision" : "3fd8fb36c2a7582e400550bee2781c35e4991afb",
-        "version" : "0.4.0"
+        "revision" : "b9dbf53964db9a85df225c7aafa16d6b99d149f6",
+        "version" : "0.4.1"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/PictureKit",
       "state" : {
-        "revision" : "6cef90aafa7c3b42b9bb5366b54e5056e3a38a43",
-        "version" : "0.5.0"
+        "revision" : "44afbd7bcac5a3286ceb96cbacddf520536d167e",
+        "version" : "0.5.2"
       }
     },
     {
